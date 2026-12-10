@@ -1,44 +1,44 @@
 ---
-description: "Padrões de Threading em FreePascal/Lazarus — TThread, Synchronize/Queue, TCriticalSection, thread-safety"
+description: "Threading patterns in FreePascal/Lazarus — TThread, Synchronize/Queue, TCriticalSection, thread-safety"
 globs: ["**/*.pas"]
 alwaysApply: false
 ---
 
 # Threading & Multi-Threading — Cursor Rules
 
-Use estas regras ao trabalhar com threads em FreePascal/Lazarus.
+Use these rules when working with threads in FreePascal/Lazarus.
 
-## Regra de Ouro
+## Golden Rule
 
-> **NUNCA acesse componentes visuais (LCL) de uma thread secundária.**
-> Use `TThread.Synchronize` (bloqueante) ou `TThread.Queue` (não-bloqueante).
+> **NEVER access visual components (LCL) from a secondary thread.**
+> Use `TThread.Synchronize` (blocking) or `TThread.Queue` (non-blocking).
 
-## Abordagens Disponíveis no FPC
+## Approaches Available in FPC
 
-| Abordagem | Quando Usar |
+| Approach | When to Use |
 |-----------|-------------|
-| `TThread` (herança de `Execute`) | Controle total, workers permanentes, servers |
-| `TThread.Synchronize` | Atualizar UI de forma bloqueante |
-| `TThread.Queue` | Atualizar UI de forma não-bloqueante (PREFERIR) |
-| `TCriticalSection` | Seção crítica clássica (Enter/Leave no finally) |
-| `TThreadList` | Lista thread-safe com LockList/UnlockList |
-| `TEvent` | Sinalização entre threads (WaitFor/SetEvent) |
-| `InterlockedIncrement`/`InterlockedDecrement` | Operações atômicas em Integer |
-| `TMultiReadExclusiveWriteSynchronizer` | Cache: muitas leituras, poucas escritas |
+| `TThread` (inheriting `Execute`) | Full control, long-running workers, servers |
+| `TThread.Synchronize` | Update the UI in a blocking way |
+| `TThread.Queue` | Update the UI in a non-blocking way (PREFER) |
+| `TCriticalSection` | Classic critical section (Enter/Leave in finally) |
+| `TThreadList` | Thread-safe list with LockList/UnlockList |
+| `TEvent` | Signaling between threads (WaitFor/SetEvent) |
+| `InterlockedIncrement`/`InterlockedDecrement` | Atomic operations on Integer |
+| `TMultiReadExclusiveWriteSynchronizer` | Cache: many reads, few writes |
 
-> **Nota FPC:** As primitivas PPL do Delphi (`TTask`, `TParallel.For`, `IFuture`, `TInterlocked`, `TMonitor`, `TThreadedQueue`) **NÃO existem no FreePascal**. Use exclusivamente `TThread`, `TCriticalSection`, `TEvent` e funções atômicas nativas (`InterlockedIncrement`).
+> **FPC Note:** Delphi's PPL primitives (`TTask`, `TParallel.For`, `IFuture`, `TInterlocked`, `TMonitor`, `TThreadedQueue`) do **NOT exist in FreePascal**. Use only `TThread`, `TCriticalSection`, `TEvent` and native atomic functions (`InterlockedIncrement`).
 
-## Atualizar UI a Partir de Thread
+## Updating the UI from a Thread
 
 ```pascal
-{ Queue: não-bloqueante (PREFERIR) }
+{ Queue: non-blocking (PREFER) }
 TThread.Queue(nil, @AtualizarLabel);
 
-{ Synchronize: bloqueante (quando precisa do resultado) }
+{ Synchronize: blocking (when you need the result) }
 TThread.Synchronize(nil, @AtualizarLabel);
 ```
 
-## Thread com Herança (Padrão Recomendado)
+## Thread with Inheritance (Recommended Pattern)
 
 ```pascal
 type
@@ -51,10 +51,10 @@ procedure TDataLoaderThread.Execute;
 begin
   while not Terminated do
   begin
-    // Processar dados
+    // Process data
     DoWork;
 
-    // Atualizar UI via Queue
+    // Update the UI via Queue
     Queue(@NotificarProgresso);
   end;
 end;
@@ -63,7 +63,7 @@ end;
 ## Thread-Safety
 
 ```pascal
-{ TCriticalSection — SEMPRE Leave no finally }
+{ TCriticalSection — ALWAYS Leave in finally }
 FLock.Enter;
 try
   Inc(FSharedCounter);
@@ -71,11 +71,11 @@ finally
   FLock.Leave;
 end;
 
-{ InterlockedIncrement — Operação atômica nativa FPC }
+{ InterlockedIncrement — Native FPC atomic operation }
 InterlockedIncrement(FProcessed);
 ```
 
-## Cancelamento
+## Cancellation
 
 ```pascal
 { Via Terminated em TThread }
@@ -85,28 +85,28 @@ begin
 end;
 ```
 
-## TEvent — Sinalização entre threads
+## TEvent — Signaling between threads
 
 ```pascal
 uses syncobjs;
 
 FStopEvent := TEvent.Create(nil, True, False, '');
 
-{ Thread: esperar sinal }
+{ Thread: wait for the signal }
 if FStopEvent.WaitFor(500) = wrSignaled then
   Break;
 
-{ Main thread: sinalizar parada }
+{ Main thread: signal stop }
 FStopEvent.SetEvent;
 ```
 
-## Proibições de Threading no Lazarus
+## Threading Prohibitions in Lazarus
 
-- ❌ Acessar LCL diretamente de thread secundária
-- ❌ `Sleep()` na main thread (congela a UI!)
+- ❌ Accessing the LCL directly from a secondary thread
+- ❌ `Sleep()` in the main thread (freezes the UI!)
 - ❌ `FreeOnTerminate := True` + `WaitFor` (crash!)
-- ❌ Acessar variáveis compartilhadas sem lock
-- ❌ Ignorar exceções em threads (são silenciosas!)
-- ❌ Locks aninhados em ordem diferente (deadlock!)
-- ❌ `TCriticalSection.Leave` fora de `finally`
-- ❌ Usar `TTask`, `TParallel` ou `IFuture` (não existem no FPC!)
+- ❌ Accessing shared variables without a lock
+- ❌ Ignoring exceptions in threads (they are silent!)
+- ❌ Nested locks acquired in different orders (deadlock!)
+- ❌ `TCriticalSection.Leave` outside of `finally`
+- ❌ Using `TTask`, `TParallel` or `IFuture` (they don't exist in FPC!)

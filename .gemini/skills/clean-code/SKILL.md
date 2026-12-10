@@ -1,59 +1,59 @@
 ---
 name: "FreePascal/Lazarus Clean Code"
-description: "Padrões pragmáticos de código limpo para FreePascal/Lazarus — conciso, direto, sem over-engineering"
+description: "Pragmatic clean code patterns for FreePascal/Lazarus — concise, direct, no over-engineering"
 ---
 
 # FreePascal/Lazarus Clean Code — Skill
 
-> **CRITICAL SKILL** — Seja **conciso, direto e focado na solução**.
+> **CRITICAL SKILL** — Be **concise, direct and solution-focused**.
 
-## Princípios Fundamentais
+## Core Principles
 
-| Princípio | Regra |
+| Principle | Rule |
 |-----------|-------|
-| **SRP** | Uma função/classe faz UMA coisa |
-| **DRY** | Não repita código — extraia e reutilize |
-| **KISS** | Solução mais simples que funciona |
-| **YAGNI** | Não construa o que não foi pedido |
-| **Boy Scout** | Deixe o código melhor do que encontrou |
+| **SRP** | A function/class does ONE thing |
+| **DRY** | Don't repeat code — extract and reuse |
+| **KISS** | Simplest solution that works |
+| **YAGNI** | Don't build what wasn't asked for |
+| **Boy Scout** | Leave the code better than you found it |
 
-## Regras de Nomenclatura (Pascal Guide)
+## Naming Rules (Pascal Guide)
 
-| Elemento | Convenção |
+| Element | Convention |
 |----------|-----------|
-| **Variáveis** | Revelar intenção: `LCustomerCount` não `N` |
-| **Métodos** | Verbo + substantivo: `GetCustomerById` não `Customer` |
-| **Booleanos** | Forma de pergunta: `IsActive`, `HasPermission`, `CanEdit` |
-| **Constantes** | SCREAMING_SNAKE: `MAX_RETRY_COUNT` |
-| **Campos** | Prefixo `F`: `FCustomerName` |
-| **Parâmetros** | Prefixo `A`: `ACustomerName` |
-| **Var. locais** | Prefixo `L`: `LCustomer` |
+| **Variables** | Reveal intent: `LCustomerCount` not `N` |
+| **Methods** | Verb + noun: `GetCustomerById` not `Customer` |
+| **Booleans** | Question form: `IsActive`, `HasPermission`, `CanEdit` |
+| **Constants** | SCREAMING_SNAKE: `MAX_RETRY_COUNT` |
+| **Fields** | `F` prefix: `FCustomerName` |
+| **Parameters** | `A` prefix: `ACustomerName` |
+| **Local vars** | `L` prefix: `LCustomer` |
 
-> **Regra:** Se precisar de comentário para explicar um nome, renomeie.
+> **Rule:** If a name needs a comment to explain it, rename it.
 
-## Regras de Métodos
+## Method Rules
 
-| Regra | Descrição |
+| Rule | Description |
 |-------|-----------|
-| **Curto** | Máximo 20 linhas, ideal 5-10 |
-| **Uma Coisa** | Faz uma coisa e faz bem |
-| **Um Nível** | Um nível de abstração por método |
-| **Poucos Args** | Máximo 3 argumentos, preferir 0-2 |
-| **Sem Efeitos Colaterais** | Não mute inputs inesperadamente |
+| **Short** | Maximum 20 lines, ideally 5-10 |
+| **One Thing** | Does one thing and does it well |
+| **One Level** | One level of abstraction per method |
+| **Few Args** | Maximum 3 arguments, prefer 0-2 |
+| **No Side Effects** | Don't mutate inputs unexpectedly |
 
-## Estrutura de Código
+## Code Structure
 
-| Padrão | Aplicação |
+| Pattern | Application |
 |--------|-----------|
-| **Guard Clauses** | Early returns para edge cases |
-| **Flat > Nested** | Evitar nesting profundo (máx 2 níveis) |
-| **Composição** | Métodos pequenos compostos |
-| **Colocation** | Código relacionado junto |
+| **Guard Clauses** | Early returns for edge cases |
+| **Flat > Nested** | Avoid deep nesting (max 2 levels) |
+| **Composition** | Small composed methods |
+| **Colocation** | Related code together |
 
-### Guard Clauses em FreePascal/Lazarus
+### Guard Clauses in FreePascal/Lazarus
 
 ```pascal
-// ❌ RUIM — nesting excessivo
+// ❌ BAD — excessive nesting
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if Assigned(AOrder) then
@@ -62,13 +62,13 @@ begin
     begin
       if AOrder.IsValid then
       begin
-        // lógica real aqui
+        // actual logic here
       end;
     end;
   end;
 end;
 
-// ✅ BOM — guard clauses
+// ✅ GOOD — guard clauses
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if not Assigned(AOrder) then
@@ -78,72 +78,72 @@ begin
   if not AOrder.IsValid then
     raise EValidationException.Create('Order validation failed');
 
-  // lógica real aqui — sem nesting
+  // actual logic here — no nesting
 end;
 ```
 
-## Anti-Patterns (NÃO FAÇA)
+## Anti-Patterns (DON'T)
 
-| ❌ Padrão | ✅ Correção |
+| ❌ Pattern | ✅ Fix |
 |-----------|------------|
-| Comentar cada linha | Deletar comentários óbvios |
-| Método > 20 linhas | Dividir por responsabilidade |
-| Números mágicos | Constantes nomeadas |
-| `with` statement | Variáveis locais explícitas |
-| Variáveis globais | Constructor injection |
-| Catch genérico | Exceptions específicas |
-| Lógica em `OnClick` | Delegar para Service |
-| God class / God unit | Uma classe = uma responsabilidade |
-| Ignorar `Free` | `try/finally` sempre |
+| Commenting every line | Delete obvious comments |
+| Method > 20 lines | Split by responsibility |
+| Magic numbers | Named constants |
+| `with` statement | Explicit local variables |
+| Global variables | Constructor injection |
+| Generic catch | Specific exceptions |
+| Logic in `OnClick` | Delegate to a Service |
+| God class / God unit | One class = one responsibility |
+| Ignoring `Free` | Always `try/finally` |
 
-## Gerenciamento de Memória
+## Memory Management
 
 ```pascal
-// ✅ Objetos temporários — sempre try/finally
+// ✅ Temporary objects — always try/finally
 LList := TStringList.Create;
 try
   LList.Add('item');
-  // usar LList
+  // use LList
 finally
   LList.Free;
 end;
 
-// ✅ Interfaces — reference counting automático
+// ✅ Interfaces — automatic reference counting
 var LService: IMyService;
-LService := TMyService.Create; // liberado automaticamente
+LService := TMyService.Create; // freed automatically
 
-// ✅ Owner pattern para componentes visuais
-LButton := TButton.Create(Self); // Self libera automaticamente
+// ✅ Owner pattern for visual components
+LButton := TButton.Create(Self); // Self frees it automatically
 ```
 
-## Estilo de Código AI
+## AI Coding Style
 
-| Situação | Ação |
+| Situation | Action |
 |----------|------|
-| Usuário pede feature | Escreva diretamente |
-| Usuário reporta bug | Corrija, não explique |
-| Requisito não claro | Pergunte, não assuma |
+| User asks for a feature | Write it directly |
+| User reports a bug | Fix it, don't explain |
+| Unclear requirement | Ask, don't assume |
 
-## 🔴 Antes de Editar (PENSE PRIMEIRO!)
+## 🔴 Before Editing (THINK FIRST!)
 
-| Pergunta | Por quê |
+| Question | Why |
 |----------|---------|
-| **Quais units usam esta?** | Podem quebrar |
-| **O que esta unit importa?** | Interfaces podem mudar |
-| **Que testes cobrem isto?** | Testes podem falhar |
-| **É componente compartilhado?** | Múltiplos pontos afetados |
+| **Which units use this one?** | They may break |
+| **What does this unit import?** | Interfaces may change |
+| **Which tests cover this?** | Tests may fail |
+| **Is it a shared component?** | Multiple places affected |
 
-> 🔴 **Regra:** Edite o arquivo + todos os dependentes na MESMA tarefa.
+> 🔴 **Rule:** Edit the file + all its dependents in the SAME task.
 
-## 🔴 Self-Check (OBRIGATÓRIO)
+## 🔴 Self-Check (MANDATORY)
 
-| Check | Pergunta |
+| Check | Question |
 |-------|----------|
-| ✅ **Objetivo atingido?** | Fiz exatamente o que foi pedido? |
-| ✅ **Arquivos editados?** | Modifiquei todos os necessários? |
-| ✅ **Código funciona?** | Testei/verifiquei? |
-| ✅ **Sem erros?** | Compila sem warnings? |
-| ✅ **Nada esquecido?** | Edge cases tratados? |
-| ✅ **Memory safe?** | Objetos liberados corretamente? |
+| ✅ **Goal achieved?** | Did I do exactly what was asked? |
+| ✅ **Files edited?** | Did I modify all the necessary ones? |
+| ✅ **Code works?** | Did I test/verify it? |
+| ✅ **No errors?** | Does it compile without warnings? |
+| ✅ **Nothing forgotten?** | Edge cases handled? |
+| ✅ **Memory safe?** | Objects freed correctly? |
 
-> 🔴 **Regra:** Se QUALQUER check falhar, corrija antes de finalizar.
+> 🔴 **Rule:** If ANY check fails, fix it before finishing.

@@ -1,38 +1,38 @@
 ---
-description: "Design Patterns (GoF) em FreePascal/Lazarus — Creational, Structural e Behavioral com Object Pascal"
+description: "Design Patterns (GoF) in FreePascal/Lazarus — Creational, Structural and Behavioral with Object Pascal"
 globs: ["**/*.pas"]
 alwaysApply: false
 ---
 
-# Design Patterns GoF — Cursor Rules para FreePascal/Lazarus
+# GoF Design Patterns — Cursor Rules for FreePascal/Lazarus
 
-Use estas regras ao implementar padrões de projeto em Object Pascal / FreePascal/Lazarus.
+Use these rules when implementing design patterns in Object Pascal / FreePascal/Lazarus.
 
 ---
 
-## 🏗️ Padrões Criacionais (Creational)
+## 🏗️ Creational Patterns
 
 ### Factory Method
 
 ```pascal
-// Interface do produto
+// Product interface
 IButton = interface
   ['{GUID}']
   procedure Render;
 end;
 
-// Creator abstrato
+// Abstract creator
 TButtonFactory = class abstract
 public
   function CreateButton: IButton; virtual; abstract;
 end;
 
-// Implementações concretas
-TVCLButton = class(TInterfacedObject, IButton)
+// Concrete implementations
+TLCLButton = class(TInterfacedObject, IButton)   // desktop (LCL)
   procedure Render;
 end;
 
-TFMXButton = class(TInterfacedObject, IButton)
+TWebButton = class(TInterfacedObject, IButton)   // web (e.g. IntraWeb)
   procedure Render;
 end;
 ```
@@ -40,20 +40,20 @@ end;
 ### Abstract Factory
 
 ```pascal
-// Interface da fábrica abstrata
+// Abstract factory interface
 IUIFactory = interface
   ['{GUID}']
   function CreateButton: IButton;
   function CreateDialog: IDialog;
 end;
 
-// Fábricas concretas por plataforma
-TVCLFactory = class(TInterfacedObject, IUIFactory)
+// Concrete factories per platform
+TLCLFactory = class(TInterfacedObject, IUIFactory)
   function CreateButton: IButton;
   function CreateDialog: IDialog;
 end;
 
-TFMXFactory = class(TInterfacedObject, IUIFactory)
+TWebFactory = class(TInterfacedObject, IUIFactory)
   function CreateButton: IButton;
   function CreateDialog: IDialog;
 end;
@@ -62,7 +62,7 @@ end;
 ### Singleton
 
 ```pascal
-// Singleton thread-safe em FreePascal/Lazarus
+// Thread-safe Singleton in FreePascal/Lazarus
 TAppConfig = class
 private
   class var FInstance: TAppConfig;
@@ -81,16 +81,16 @@ begin
 end;
 ```
 
-> ⚠️ Para ambientes multi-thread use `TCriticalSection` ao criar a instância.
+> ⚠️ In multi-threaded environments use `TCriticalSection` when creating the instance.
 
 ### Builder
 
 ```pascal
-// Builder para construção de queries complexas
+// Builder for building complex queries
 TQueryBuilder = class
 private
   FSql: TStringBuilder;
-  FParams: TDictionary<string, Variant>;
+  FParams: specialize TFPGMap<string, Variant>; // unit fgl
 public
   constructor Create;
   destructor Destroy; override;
@@ -101,7 +101,7 @@ public
   function Build: string;
 end;
 
-// Uso fluente (Fluent Interface)
+// Fluent usage (Fluent Interface)
 var LSql: string;
 begin
   LSql := TQueryBuilder.Create
@@ -113,12 +113,12 @@ begin
 end;
 ```
 
-> ⚠️ Always `try..finally Builder.Free` para instâncias builder criadas manualmente.
+> ⚠️ Always `try..finally Builder.Free` for builder instances created manually.
 
 ### Prototype
 
 ```pascal
-// Clonable através de interface
+// Clonable through an interface
 IClonable = interface
   ['{GUID}']
   function Clone: TObject;
@@ -144,23 +144,23 @@ end;
 
 ---
 
-## 🔧 Padrões Estruturais (Structural)
+## 🔧 Structural Patterns
 
 ### Adapter
 
 ```pascal
-// Sistema legado com interface incompatível
+// Legacy system with an incompatible interface
 TOldPaymentGateway = class
   procedure ProcessarPagamento(AValor: Double; ACartao: string);
 end;
 
-// Interface nova esperada pelo domínio
+// New interface expected by the domain
 IPaymentGateway = interface
   ['{GUID}']
   procedure ProcessPayment(AAmount: Currency; const ACardToken: string);
 end;
 
-// Adapter fazendo a ponte
+// Adapter bridging the two
 TPaymentGatewayAdapter = class(TInterfacedObject, IPaymentGateway)
 private
   FOldGateway: TOldPaymentGateway;
@@ -178,7 +178,7 @@ end;
 ### Decorator
 
 ```pascal
-// Adiciona comportamento sem herança
+// Adds behavior without inheritance
 ILogger = interface
   ['{GUID}']
   procedure Log(const AMessage: string);
@@ -188,7 +188,7 @@ TConsoleLogger = class(TInterfacedObject, ILogger)
   procedure Log(const AMessage: string);
 end;
 
-// Decorator que adiciona timestamp
+// Decorator that adds a timestamp
 TTimestampLoggerDecorator = class(TInterfacedObject, ILogger)
 private
   FInner: ILogger;
@@ -206,7 +206,7 @@ end;
 ### Facade
 
 ```pascal
-// Simplifica subsistema complexo de emissão de NF-e
+// Simplifies the complex NF-e issuing subsystem
 TNFeFacade = class
 private
   FXmlBuilder: TNFeXmlBuilder;
@@ -216,7 +216,7 @@ private
 public
   constructor Create(ARepo: INFeRepository);
   destructor Destroy; override;
-  /// <summary>Emite NF-e ocultando toda a complexidade dos subsistemas.</summary>
+  /// <summary>Issues an NF-e, hiding all the complexity of the subsystems.</summary>
   procedure EmitirNFe(ANFe: TNFe);
 end;
 ```
@@ -224,7 +224,7 @@ end;
 ### Proxy
 
 ```pascal
-// Proxy de acesso controlado (autorização)
+// Controlled-access proxy (authorization)
 ICustomerRepository = interface ... end;
 
 TSecureCustomerRepositoryProxy = class(TInterfacedObject, ICustomerRepository)
@@ -248,21 +248,21 @@ end;
 ### Composite
 
 ```pascal
-// Componente folha ou contêiner — trata uniformemente
+// Leaf or container component — treated uniformly
 IMenuComponent = interface
   ['{GUID}']
   procedure Render;
   function GetLabel: string;
 end;
 
-TMenuItem = class(TInterfacedObject, IMenuComponent)   // Folha
+TMenuItem = class(TInterfacedObject, IMenuComponent)   // Leaf
   procedure Render;
   function GetLabel: string;
 end;
 
-TMenuGroup = class(TInterfacedObject, IMenuComponent)  // Contêiner
+TMenuGroup = class(TInterfacedObject, IMenuComponent)  // Container
 private
-  FChildren: TList<IMenuComponent>;
+  FChildren: specialize TFPGInterfacedObjectList<IMenuComponent>; // unit fgl
 public
   constructor Create;
   destructor Destroy; override;
@@ -274,12 +274,12 @@ end;
 
 ---
 
-## 🎭 Padrões Comportamentais (Behavioral)
+## 🎭 Behavioral Patterns
 
 ### Strategy
 
 ```pascal
-// Varia o algoritmo de cálculo sem mudar o contexto
+// Varies the calculation algorithm without changing the context
 ITaxStrategy = interface
   ['{GUID}']
   function Calculate(ABaseValue: Currency): Currency;
@@ -296,7 +296,7 @@ TLucroPresumidoStrategy = class(TInterfacedObject, ITaxStrategy)
   function GetName: string;
 end;
 
-// Contexto que usa a strategy
+// Context that uses the strategy
 TOrderCalculator = class
 private
   FTaxStrategy: ITaxStrategy;
@@ -309,7 +309,7 @@ end;
 ### Observer
 
 ```pascal
-// Notificação desacoplada de eventos de domínio
+// Decoupled notification of domain events
 IOrderObserver = interface
   ['{GUID}']
   procedure OnOrderPlaced(AOrder: TOrder);
@@ -317,7 +317,7 @@ end;
 
 TOrderEventPublisher = class
 private
-  FObservers: TList<IOrderObserver>;
+  FObservers: specialize TFPGInterfacedObjectList<IOrderObserver>; // unit fgl
 public
   constructor Create;
   destructor Destroy; override;
@@ -326,20 +326,20 @@ public
   procedure Notify(AOrder: TOrder);
 end;
 
-// Observers concretos
+// Concrete observers
 TEmailNotifier = class(TInterfacedObject, IOrderObserver)
-  procedure OnOrderPlaced(AOrder: TOrder);  // envia e-mail
+  procedure OnOrderPlaced(AOrder: TOrder);  // sends an e-mail
 end;
 
 TStockUpdater = class(TInterfacedObject, IOrderObserver)
-  procedure OnOrderPlaced(AOrder: TOrder);  // atualiza estoque
+  procedure OnOrderPlaced(AOrder: TOrder);  // updates stock
 end;
 ```
 
 ### Command
 
 ```pascal
-// Encapsula ações como objetos (undo/redo, filas)
+// Encapsulates actions as objects (undo/redo, queues)
 ICommand = interface
   ['{GUID}']
   procedure Execute;
@@ -360,7 +360,7 @@ end;
 // CommandBus / History
 TCommandHistory = class
 private
-  FHistory: TStack<ICommand>;
+  FHistory: specialize TStack<ICommand>; // unit Generics.Collections (FPC 3.2+)
 public
   procedure Execute(ACommand: ICommand);
   procedure Undo;
@@ -370,16 +370,16 @@ end;
 ### Template Method
 
 ```pascal
-// Define o esqueleto do algoritmo — subclasses preenchem as lacunas
+// Defines the skeleton of the algorithm — subclasses fill in the gaps
 TReportGenerator = class abstract
 public
-  // Template Method: define a sequência
+  // Template Method: defines the sequence
   procedure GenerateReport(const AFilePath: string);
 protected
   procedure LoadData; virtual; abstract;
   procedure ProcessData; virtual; abstract;
   procedure WriteOutput(const AFilePath: string); virtual; abstract;
-  procedure SendNotification; virtual;  // hook com implementação padrão
+  procedure SendNotification; virtual;  // hook with a default implementation
 end;
 
 procedure TReportGenerator.GenerateReport(const AFilePath: string);
@@ -401,7 +401,7 @@ end;
 ### Chain of Responsibility
 
 ```pascal
-// Passa a requisição pela cadeia até alguém tratar
+// Passes the request along the chain until someone handles it
 IRequestHandler = interface
   ['{GUID}']
   procedure SetNext(AHandler: IRequestHandler);
@@ -432,7 +432,7 @@ end;
 ### State
 
 ```pascal
-// Comportamento varia conforme o estado interno
+// Behavior varies according to the internal state
 IOrderState = interface
   ['{GUID}']
   procedure Confirm(AOrder: TOrder);
@@ -450,7 +450,7 @@ TOrder = class
 private
   FState: IOrderState;
 public
-  procedure Confirm;  // delega para FState.Confirm(Self)
+  procedure Confirm;  // delegates to FState.Confirm(Self)
   procedure Ship;
   procedure Cancel;
   procedure SetState(AState: IOrderState);
@@ -459,12 +459,12 @@ end;
 
 ---
 
-## ✅ Checklist — Design Patterns em FreePascal/Lazarus
+## ✅ Checklist — Design Patterns in FreePascal/Lazarus
 
-- [ ] Definir interface antes de implementar (`I` prefix)
-- [ ] Injetar dependências via construtor (nunca hardcoded)
-- [ ] Usar `TInterfacedObject` em todas as implementações de interface
-- [ ] Padrões Creational criam objetos — não misturar com lógica de negócio
-- [ ] Padrões Behavioral preferem interfaces a herança
-- [ ] Evitar `with`, variáveis globais e acoplamento direto em qualquer padrão
-- [ ] Cobrir cada padrão com testes DUnitX usando Fakes
+- [ ] Define the interface before implementing (`I` prefix)
+- [ ] Inject dependencies via the constructor (never hardcoded)
+- [ ] Use `TInterfacedObject` in all interface implementations
+- [ ] Creational patterns create objects — do not mix with business logic
+- [ ] Behavioral patterns prefer interfaces over inheritance
+- [ ] Avoid `with`, global variables and direct coupling in any pattern
+- [ ] Cover each pattern with FPCUnit tests using Fakes

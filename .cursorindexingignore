@@ -1,38 +1,38 @@
 # ===========================================================================
 # .cursorindexingignore — Lazarus Spec Kit
 #
-# Exclui arquivos APENAS da indexação semântica do Cursor.
-# Diferente do .cursorignore, os arquivos listados aqui ainda ficam
-# acessíveis via @mention ou referência direta — mas NÃO aparecem nos
-# resultados de busca de codebase (@Codebase, Ctrl+K contextual).
+# Excludes files ONLY from Cursor's semantic indexing.
+# Unlike .cursorignore, the files listed here remain
+# accessible via @mention or direct reference — but do NOT appear in
+# codebase search results (@Codebase, contextual Ctrl+K).
 #
-# Use para arquivos grandes gerados automaticamente ou conteúdo de apoio
-# que entope a janela de resultados de busca sem ser o foco do trabalho.
+# Use for large auto-generated files or supporting content
+# that clutters the search results window without being the focus of the work.
 #
 # Docs: https://cursor.com/docs/reference/ignore-file#cursorindexingignore
 # ===========================================================================
 
 
 # ---------------------------------------------------------------------------
-# Documentação em PDF — não indexável de forma significativa e muito pesada
+# PDF documentation — not meaningfully indexable and very heavy
 # ---------------------------------------------------------------------------
 *.pdf
 
 # ---------------------------------------------------------------------------
-# Arquivos de exemplo i18n compilados (resources gerados)
-# Os fontes fontes .pas em src/ já documentam a intenção; versões .ppu/.compiled
-# dentro de lib/ são ruído puro no índice.
+# Compiled i18n example files (generated resources)
+# The .pas sources in src/ already document the intent; .ppu/.compiled versions
+# inside lib/ are pure noise in the index.
 # ---------------------------------------------------------------------------
 examples/i8nApp/lib/**
 
 # ---------------------------------------------------------------------------
-# Changelogs e arquivos gerados automaticamente que crescem sem cessar
+# Changelogs and auto-generated files that grow endlessly
 # ---------------------------------------------------------------------------
 **/CHANGELOG.md
 **/CHANGELOG.txt
 
 # ---------------------------------------------------------------------------
-# Pastas de documentação e exemplos
+# Documentation and examples folders
 # ---------------------------------------------------------------------------
 doc/**
 examples/**

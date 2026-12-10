@@ -1,21 +1,21 @@
-# Produto — FreePascal/Lazarus Spec-Kit
+# Product — FreePascal/Lazarus Spec-Kit
 
-## Propósito
+## Purpose
 
-Este spec-kit fornece as regras, convenções e padrões para desenvolvimento de aplicações **FreePascal/Lazarus (Object Pascal)** com auxílio de assistentes de IA (Copilot, Cursor, Gemini). Ele garante que todo o código gerado acompanhe:
+This spec-kit provides the rules, conventions and patterns for developing **FreePascal/Lazarus (Object Pascal)** applications with the help of AI assistants (Copilot, Cursor, Gemini). It ensures that all generated code follows:
 
-- **Lazarus / FreePascal Pascal Guide** (Identificadores claros, nomenclaturas T, I, F)
-- **Princípios SOLID**
-- **Clean Code Clássico** (Blocos curtos, métodos descritivos com tipagem estrita)
-- **Arquitetura em Camadas** (Domain, Application, Infrastructure, Presentation via LCL/Intraweb)
+- **Lazarus / FreePascal Pascal Guide** (Clear identifiers, T, I, F naming)
+- **SOLID Principles**
+- **Classic Clean Code** (Short blocks, descriptive methods with strict typing)
+- **Layered Architecture** (Domain, Application, Infrastructure, Presentation via LCL/Intraweb)
 
-## Público-Alvo
+## Target Audience
 
-- Desenvolvedores FreePascal/Lazarus que utilizam IA no Visual Studio Code, Cursor ou IDE associada.
-- Profissionais que buscam refatorar código legado para Clean Code Object Pascal moderno em FreePascal.
-- Equipes migrando de Delphi pra Lazarus querendo estabelecer trilhos fortes (skills padronizados).
+- FreePascal/Lazarus developers who use AI in Visual Studio Code, Cursor or an associated IDE.
+- Professionals looking to refactor legacy code into modern Clean Code Object Pascal in FreePascal.
+- Teams migrating from Delphi to Lazarus who want to establish strong guardrails (standardized skills).
 
-## Referências
+## References
 
-- `AGENTS.md` na raiz do repositório compila as macro regras arquiteturais.
-- Arquivos contextuais `*.md` fornecem diretrizes isoladas por domínio via IA (Horse, SQLdb, IntraWeb).
+- `AGENTS.md` at the repository root compiles the macro architectural rules.
+- Contextual `*.md` files provide domain-isolated guidelines for the AI (Horse, SQLdb, IntraWeb).

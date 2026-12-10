@@ -1,60 +1,59 @@
 ---
 name: "MySQL Database"
-description: "Padrões de desenvolvimento com MySQL/MariaDB via SQLdb/Zeos — conexão, stored procedures, AUTO_INCREMENT, JSON, triggers, replication, migrations"
+description: "Development patterns for MySQL/MariaDB via SQLdb (or ZeosLib) — connection, stored procedures, AUTO_INCREMENT, JSON, triggers, replication, migrations"
 ---
 
 # MySQL Database — Skill
 
-Use esta skill ao trabalhar com banco de dados MySQL ou MariaDB em projetos FreePascal/Lazarus via SQLdb/Zeos.
+Use this skill when working with a MySQL or MariaDB database in FreePascal/Lazarus projects via SQLdb (`TMySQL80Connection`, unit `mysql80conn`; `mysql57conn`, `mysql56conn`… for older client libraries). ZeosLib (`TZConnection`, protocol `mysql`/`mariadb`) is an alternative with a similar approach.
 
-## Quando Usar
+## When to Use
 
-- Ao configurar conexão SQLdb/Zeos com MySQL ou MariaDB
-- Ao criar tabelas, stored procedures, functions, triggers e views
-- Ao implementar Repositories com SQLdb/Zeos + MySQL
-- Ao trabalhar com JSON nativo (MySQL 5.7+), Full-Text Search, Partitioning
-- Ao planejar migrações de schema (scripts versionados)
-- Ao desenvolver aplicações web com backend MySQL
+- When configuring a SQLdb/Zeos connection to MySQL or MariaDB
+- When creating tables, stored procedures, functions, triggers and views
+- When implementing Repositories with SQLdb/Zeos + MySQL
+- When working with native JSON (MySQL 5.7+), Full-Text Search, Partitioning
+- When planning schema migrations (versioned scripts)
+- When developing web applications with a MySQL backend
 
-## Versões do MySQL
+## MySQL Versions
 
-| Versão | Novidades Relevantes |
+| Version | Relevant New Features |
 |--------|----------------------|
-| **5.7** | JSON nativo, Generated Columns, `sys` schema, Group Replication |
-| **8.0** | CTEs recursivas, Window Functions, `DEFAULT (expr)`, Roles, `INVISIBLE` indexes, `NOWAIT`/`SKIP LOCKED` |
+| **5.7** | Native JSON, Generated Columns, `sys` schema, Group Replication |
+| **8.0** | Recursive CTEs, Window Functions, `DEFAULT (expr)`, Roles, `INVISIBLE` indexes, `NOWAIT`/`SKIP LOCKED` |
 | **8.4 LTS** | LTS release, Firewall improvements, Plugin improvements |
 | **9.0+** | Vector type, JavaScript stored programs (preview) |
 
 ### MariaDB
 
-| Versão | Novidades Relevantes |
+| Version | Relevant New Features |
 |--------|----------------------|
-| **10.2** | CTEs recursivas, Window Functions, `DEFAULT (expr)` |
+| **10.2** | Recursive CTEs, Window Functions, `DEFAULT (expr)` |
 | **10.3** | `INVISIBLE` columns, `INTERSECT`/`EXCEPT`, Sequences |
 | **10.5** | `INET6` type, `JSON_TABLE`, S3 storage engine |
-| **11.0+** | Calendário de versões, UUID v7, `VECTOR` type |
+| **11.0+** | Release calendar, UUID v7, `VECTOR` type |
 
-> **Recomendação:** Use MySQL 8.0+ ou MariaDB 10.5+ para novos projetos.
+> **Recommendation:** Use MySQL 8.0+ or MariaDB 10.5+ for new projects.
 
-## Conexão SQLdb/Zeos com MySQL
+## SQLdb Connection to MySQL
 
-### Configuração Mínima
+### Minimal Configuration
 
 ```pascal
-unit MeuApp.Infra.Database.MySQL.Connection;
+unit MyApp.Infra.Database.MySQL.Connection;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  SQLdb/Zeos.Comp.Client,
-  SQLdb/Zeos.Phys.MySQL,       // Driver MySQL
-  SQLdb/Zeos.Phys.MySQLDef,    // Defaults do MySQL
-  SQLdb/Zeos.Stan.Def,
-  SQLdb/Zeos.DApt;
+  sqldb,
+  mysql80conn;   // TMySQL80Connection (libmysqlclient 8.x)
 
 type
   /// <summary>
-  ///   Factory de conexão MySQL via SQLdb/Zeos.
+  ///   MySQL connection factory via SQLdb.
   /// </summary>
   TMySQLConnectionFactory = class
   public
@@ -64,129 +63,112 @@ type
       const AUserName: string = 'root';
       const APassword: string = '';
       APort: Integer = 3306
-    ): TSQLConnection;
+    ): TMySQL80Connection;
   end;
 
 implementation
 
 uses
-  System.SysUtils;
+  SysUtils;
 
 class function TMySQLConnectionFactory.CreateConnection(
   const AServer, ADatabase, AUserName, APassword: string;
-  APort: Integer): TSQLConnection;
+  APort: Integer): TMySQL80Connection;
 begin
-  if ADatabase.Trim.IsEmpty then
-    raise EArgumentException.Create('ADatabase não pode ser vazio');
+  if Trim(ADatabase) = '' then
+    raise EArgumentException.Create('ADatabase cannot be empty');
 
-  Result := TSQLConnection.Create(nil);
+  Result := TMySQL80Connection.Create(nil);
   try
-    Result.DriverName := 'MySQL';
-    Result.Params.Values['Server'] := AServer;
-    Result.Params.Values['Port'] := APort.ToString;
-    Result.Params.Database := ADatabase;
-    Result.Params.UserName := AUserName;
-    Result.Params.Password := APassword;
+    Result.HostName := AServer;
+    Result.Port := APort;
+    Result.DatabaseName := ADatabase;
+    Result.UserName := AUserName;
+    Result.Password := APassword;
 
-    { Configurações recomendadas }
-    Result.Params.Values['CharacterSet'] := 'utf8mb4';  // SEMPRE utf8mb4 (suporta emoji/4-byte)
+    { Recommended settings }
+    Result.CharSet := 'utf8mb4';  // ALWAYS utf8mb4 (supports emoji/4-byte)
 
-    { Opções do driver SQLdb/Zeos }
-    Result.FormatOptions.StrsTrim2Len := True;
-    Result.FetchOptions.Mode := fmAll;
-    Result.ResourceOptions.AutoReconnect := True;
-    Result.TxOptions.Isolation := xiReadCommitted;
+    { Every SQLdb connection needs a transaction }
+    Result.Transaction := TSQLTransaction.Create(Result); // freed with the connection
 
-    Result.Connected := True;
+    Result.Open;
   except
     Result.Free;
     raise;
   end;
 end;
+
+end.
 ```
 
-### FDPhysMySQLDriverLink — Configurar Client Library
+### TSQLDBLibraryLoader — Configuring the Client Library
 
 ```pascal
 uses
-  SQLdb/Zeos.Phys.MySQLWrapper,
-  SQLdb/Zeos.Phys.MySQL;
+  sqldb,
+  sqldblib,
+  mysql80conn;
 
 var
-  LDriverLink: TFDPhysMySQLDriverLink;
+  LLoader: TSQLDBLibraryLoader;
 begin
-  LDriverLink := TFDPhysMySQLDriverLink.Create(nil);
-  try
-    { Para MySQL 8.x: libmysql.dll }
-    LDriverLink.VendorLib := 'C:\MySQL\lib\libmysql.dll';
-    { Para MariaDB: libmariadb.dll }
-    // LDriverLink.VendorLib := 'C:\MariaDB\lib\libmariadb.dll';
-  finally
-    { DriverLink vive por toda a aplicação — criar no DataModule }
-  end;
+  LLoader := TSQLDBLibraryLoader.Create(nil);
+  { Create it before the first connection opens — usually in the DataModule }
+  LLoader.ConnectionType := 'MySQL 8.0';
+  { For MySQL 8.x: libmysql.dll }
+  LLoader.LibraryName := 'C:\MySQL\lib\libmysql.dll';
+  { For MariaDB: libmariadb.dll (compatible with the MySQL client API) }
+  // LLoader.LibraryName := 'C:\MariaDB\lib\libmariadb.dll';
+  LLoader.Enabled := True;
 end;
 ```
 
-> **ATENÇÃO:** `utf8` no MySQL tem apenas 3 bytes (não suporta emoji 🎉). Use **sempre `utf8mb4`** para charset completo. O `utf8` do MySQL é um alias para `utf8mb3`.
+> **WARNING:** `utf8` in MySQL has only 3 bytes (it does not support emoji 🎉). **Always use `utf8mb4`** for the full charset. MySQL's `utf8` is an alias for `utf8mb3`.
 
 ### Connection Pooling
 
-```pascal
-{ Via FDManager }
-with FDManager.ConnectionDefs.AddConnectionDef do
-begin
-  Name := 'MySQL_Pool';
-  DriverID := 'MySQL';
-  Params.Values['Server'] := 'localhost';
-  Params.Values['Port'] := '3306';
-  Params.Values['Database'] := 'meubanco';
-  Params.Values['User_Name'] := 'root';
-  Params.Values['Password'] := 'senha';
-  Params.Values['CharacterSet'] := 'utf8mb4';
-  Params.Values['Pooled'] := 'True';
-  Params.Values['POOL_MaximumItems'] := '50';
-  Params.Values['POOL_CleanupTimeout'] := '30000';
-end;
-```
+SQLdb has no built-in connection pool. Use one connection (with its transaction) per thread or per session — a `TMySQL80Connection` must **never** be shared between threads without a lock — or keep a small pool of your own (e.g. a `TThreadList` of open connections).
 
 ### SSL/TLS
 
 ```pascal
-Result.Params.Values['SSL_ca'] := '/path/to/ca-cert.pem';
-Result.Params.Values['SSL_cert'] := '/path/to/client-cert.pem';
-Result.Params.Values['SSL_key'] := '/path/to/client-key.pem';
+{ SQLdb passes MYSQL_OPT_* names in Params to mysql_options() }
+Result.Params.Values['MYSQL_OPT_SSL_CA'] := '/path/to/ca-cert.pem';
+Result.Params.Values['MYSQL_OPT_SSL_CERT'] := '/path/to/client-cert.pem';
+Result.Params.Values['MYSQL_OPT_SSL_KEY'] := '/path/to/client-key.pem';
 ```
 
-## Tipos de Dados — Mapeamento MySQL ↔ FreePascal/Lazarus
+## Data Types — MySQL ↔ FreePascal/Lazarus Mapping
 
-| MySQL | FreePascal/Lazarus (SQLdb/Zeos) | Observação |
+| MySQL | FreePascal/Lazarus (SQLdb) | Note |
 |-------|------------------|------------|
 | `INT` / `INTEGER` | `ftInteger` / `AsInteger` | 32-bit signed |
 | `BIGINT` | `ftLargeint` / `AsLargeInt` | 64-bit |
 | `SMALLINT` | `ftSmallint` / `AsSmallInt` | 16-bit |
-| `TINYINT` | `ftSmallint` / `AsSmallInt` | 8-bit (não existe `ftByte`) |
-| `TINYINT(1)` | `ftBoolean` / `AsBoolean` | Convenção MySQL para Boolean |
-| `VARCHAR(N)` | `ftString` / `AsString` | Texto limitado |
-| `TEXT` | `ftMemo` / `AsString` | Texto longo (até 64KB) |
-| `LONGTEXT` | `ftMemo` / `AsString` | Texto muito longo (até 4GB) |
-| `DECIMAL(P,S)` | `ftBCD` / `AsCurrency` | Valores monetários |
-| `DOUBLE` | `ftFloat` / `AsFloat` | Ponto flutuante |
+| `TINYINT` | `ftSmallint` / `AsSmallInt` | 8-bit (there is no `ftByte`) |
+| `TINYINT(1)` | `ftBoolean` / `AsBoolean` | MySQL convention for Boolean |
+| `VARCHAR(N)` | `ftString` / `AsString` | Bounded text |
+| `TEXT` | `ftMemo` / `AsString` | Long text (up to 64KB) |
+| `LONGTEXT` | `ftMemo` / `AsString` | Very long text (up to 4GB) |
+| `DECIMAL(P,S)` | `ftBCD` / `AsCurrency` | Monetary values |
+| `DOUBLE` | `ftFloat` / `AsFloat` | Floating point |
 | `FLOAT` | `ftSingle` / `AsSingle` | 32-bit float |
-| `DATE` | `ftDate` / `AsDateTime` | Apenas data |
-| `TIME` | `ftTime` / `AsDateTime` | Apenas hora |
-| `DATETIME` | `ftDateTime` / `AsDateTime` | Data + Hora (sem timezone) |
-| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Data + Hora (auto-update, UTC) |
-| `BOOLEAN` / `BOOL` | `ftBoolean` / `AsBoolean` | Alias para `TINYINT(1)` |
-| `JSON` | `ftMemo` / `AsString` | JSON nativo (MySQL 5.7+) |
-| `BLOB` | `ftBlob` / `AsBytes` | Dados binários |
-| `LONGBLOB` | `ftBlob` / `AsBytes` | Binário grande (até 4GB) |
-| `ENUM(...)` | `ftString` / `AsString` | Até 65535 valores |
-| `SET(...)` | `ftString` / `AsString` | Combinação de valores |
-| `CHAR(36)` | `ftString` / `AsString` | UUID como string |
+| `DATE` | `ftDate` / `AsDateTime` | Date only |
+| `TIME` | `ftTime` / `AsDateTime` | Time only |
+| `DATETIME` | `ftDateTime` / `AsDateTime` | Date + Time (no timezone) |
+| `TIMESTAMP` | `ftDateTime` / `AsDateTime` | Date + Time (auto-update, UTC) |
+| `BOOLEAN` / `BOOL` | `ftBoolean` / `AsBoolean` | Alias for `TINYINT(1)` |
+| `JSON` | `ftMemo` / `AsString` | Native JSON (MySQL 5.7+) |
+| `BLOB` | `ftBlob` / `AsBytes` | Binary data |
+| `LONGBLOB` | `ftBlob` / `AsBytes` | Large binary (up to 4GB) |
+| `ENUM(...)` | `ftString` / `AsString` | Up to 65535 values |
+| `SET(...)` | `ftString` / `AsString` | Combination of values |
+| `CHAR(36)` | `ftString` / `AsString` | UUID as a string |
 
 ## AUTO_INCREMENT
 
-### Tabela com AUTO_INCREMENT
+### Table with AUTO_INCREMENT
 
 ```sql
 CREATE TABLE customers (
@@ -196,12 +178,12 @@ CREATE TABLE customers (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-### Obter o ID Gerado no FreePascal/Lazarus
+### Getting the Generated ID in FreePascal/Lazarus
 
 ```pascal
 /// <summary>
-///   Insere cliente e obtém o id gerado pelo AUTO_INCREMENT.
-///   MySQL NÃO suporta RETURNING — usar LAST_INSERT_ID().
+///   Inserts a customer and gets the id generated by AUTO_INCREMENT.
+///   MySQL does NOT support RETURNING — use LAST_INSERT_ID().
 /// </summary>
 procedure TMySQLCustomerRepository.Insert(ACustomer: TCustomer);
 var
@@ -209,9 +191,9 @@ var
 begin
   LQuery := TSQLQuery.Create(nil);
   try
-    LQuery.Connection := FConnection;
+    LQuery.DataBase := FConnection;
 
-    { Método 1: Duas queries (mais seguro e portável) }
+    { Method 1: Two queries (safer and more portable) }
     LQuery.SQL.Text :=
       'INSERT INTO customers (name, cpf, email, status) ' +
       'VALUES (:name, :cpf, :email, :status)';
@@ -221,25 +203,25 @@ begin
     LQuery.ParamByName('status').AsSmallInt := Ord(ACustomer.Status);
     LQuery.ExecSQL;
 
-    { Obter LAST_INSERT_ID() }
+    { Get LAST_INSERT_ID() }
     LQuery.SQL.Text := 'SELECT LAST_INSERT_ID() AS new_id';
     LQuery.Open;
     ACustomer.Id := LQuery.FieldByName('new_id').AsInteger;
 
-    { Método 2: Via propriedade SQLdb/Zeos (mais direto) }
-    // ACustomer.Id := FConnection.GetLastAutoGenValue('');
+    { Method 2: Via TMySQL80Connection.GetInsertID (same session, more direct) }
+    // ACustomer.Id := (FConnection as TMySQL80Connection).GetInsertID;
   finally
     LQuery.Free;
   end;
 end;
 ```
 
-> **⚠️ ATENÇÃO:** MySQL **NÃO** suporta `RETURNING`. Usar `LAST_INSERT_ID()` ou `FConnection.GetLastAutoGenValue('')`. Esta é uma **diferença crítica** em relação a Firebird e PostgreSQL.
+> **⚠️ WARNING:** MySQL does **NOT** support `RETURNING`. Use `LAST_INSERT_ID()` or `TMySQL80Connection.GetInsertID`. This is a **critical difference** compared to Firebird and PostgreSQL.
 
 ## UPSERT — INSERT ... ON DUPLICATE KEY UPDATE
 
 ```sql
--- Inserir ou atualizar se a PK/UNIQUE já existir
+-- Insert, or update if the PK/UNIQUE already exists
 INSERT INTO customers (cpf, name, email, status)
 VALUES (:cpf, :name, :email, :status)
 ON DUPLICATE KEY UPDATE
@@ -247,7 +229,7 @@ ON DUPLICATE KEY UPDATE
   email = VALUES(email),
   status = VALUES(status);
 
--- MySQL 8.0.19+: Alias com AS
+-- MySQL 8.0.19+: Alias with AS
 INSERT INTO customers (cpf, name, email, status)
 VALUES (:cpf, :name, :email, :status) AS new_data
 ON DUPLICATE KEY UPDATE
@@ -256,7 +238,7 @@ ON DUPLICATE KEY UPDATE
   status = new_data.status;
 ```
 
-**No FreePascal/Lazarus:**
+**In FreePascal/Lazarus:**
 
 ```pascal
 procedure TMySQLCustomerRepository.Upsert(ACustomer: TCustomer);
@@ -265,7 +247,7 @@ var
 begin
   LQuery := TSQLQuery.Create(nil);
   try
-    LQuery.Connection := FConnection;
+    LQuery.DataBase := FConnection;
     LQuery.SQL.Text :=
       'INSERT INTO customers (cpf, name, email, status) ' +
       'VALUES (:cpf, :name, :email, :status) ' +
@@ -277,7 +259,7 @@ begin
     LQuery.ParamByName('status').AsSmallInt := Ord(ACustomer.Status);
     LQuery.ExecSQL;
 
-    { Obter ID (seja insert ou update) }
+    { Get the ID (whether insert or update) }
     LQuery.SQL.Text := 'SELECT LAST_INSERT_ID() AS new_id';
     LQuery.Open;
     ACustomer.Id := LQuery.FieldByName('new_id').AsInteger;
@@ -287,43 +269,43 @@ begin
 end;
 ```
 
-## JSON Nativo (MySQL 5.7+)
+## Native JSON (MySQL 5.7+)
 
-### Armazenamento e Consulta
+### Storage and Querying
 
 ```sql
--- Tabela com coluna JSON
+-- Table with a JSON column
 CREATE TABLE customer_settings (
   customer_id  INT NOT NULL REFERENCES customers(id),
   settings     JSON NOT NULL,
   PRIMARY KEY (customer_id)
 );
 
--- Inserir JSON
+-- Insert JSON
 INSERT INTO customer_settings (customer_id, settings)
 VALUES (1, '{"theme": "dark", "language": "pt-BR", "notifications": true}');
 
--- Consultar campo específico (operador ->>)
+-- Query a specific field (->> operator)
 SELECT JSON_UNQUOTE(JSON_EXTRACT(settings, '$.theme')) AS theme
 FROM customer_settings WHERE customer_id = 1;
 
--- Sintaxe curta com ->>
+-- Short syntax with ->>
 SELECT settings->>'$.theme' AS theme FROM customer_settings WHERE customer_id = 1;
 
--- Filtrar por valor JSON
+-- Filter by JSON value
 SELECT * FROM customer_settings
 WHERE JSON_CONTAINS(settings, '"dark"', '$.theme');
 
--- Índice virtual para busca em JSON (Generated Column + Index)
+-- Virtual index for searching JSON (Generated Column + Index)
 ALTER TABLE customer_settings
   ADD COLUMN theme VARCHAR(50) GENERATED ALWAYS AS (settings->>'$.theme') VIRTUAL,
   ADD INDEX idx_theme (theme);
 ```
 
-**No FreePascal/Lazarus:**
+**In FreePascal/Lazarus:**
 
 ```pascal
-{ Inserir JSON }
+{ Insert JSON }
 LQuery.SQL.Text :=
   'INSERT INTO customer_settings (customer_id, settings) ' +
   'VALUES (:customer_id, :settings)';
@@ -331,7 +313,7 @@ LQuery.ParamByName('customer_id').AsInteger := ACustomerId;
 LQuery.ParamByName('settings').AsString := AJsonString;
 LQuery.ExecSQL;
 
-{ Ler campo JSON }
+{ Read a JSON field }
 LQuery.SQL.Text :=
   'SELECT settings->>''$.theme'' AS theme ' +
   'FROM customer_settings WHERE customer_id = :id';
@@ -343,24 +325,24 @@ LTheme := LQuery.FieldByName('theme').AsString;
 ## Full-Text Search (InnoDB)
 
 ```sql
--- Índice FULLTEXT (InnoDB, MyISAM)
+-- FULLTEXT index (InnoDB, MyISAM)
 ALTER TABLE products ADD FULLTEXT INDEX ft_product_search (name, description);
 
--- Busca Natural Language
-SELECT *, MATCH(name, description) AGAINST('camisa azul' IN NATURAL LANGUAGE MODE) AS relevance
+-- Natural Language search
+SELECT *, MATCH(name, description) AGAINST('blue shirt' IN NATURAL LANGUAGE MODE) AS relevance
 FROM products
-WHERE MATCH(name, description) AGAINST('camisa azul' IN NATURAL LANGUAGE MODE)
+WHERE MATCH(name, description) AGAINST('blue shirt' IN NATURAL LANGUAGE MODE)
 ORDER BY relevance DESC;
 
--- Busca Boolean Mode (mais controle)
+-- Boolean Mode search (more control)
 SELECT * FROM products
-WHERE MATCH(name, description) AGAINST('+camisa +azul -infantil' IN BOOLEAN MODE);
+WHERE MATCH(name, description) AGAINST('+shirt +blue -kids' IN BOOLEAN MODE);
 ```
 
-## Stored Procedures e Functions
+## Stored Procedures and Functions
 
 ```sql
--- Procedure (equivale a Executable no Firebird)
+-- Procedure (equivalent to Executable in Firebird)
 DELIMITER //
 CREATE PROCEDURE sp_deactivate_customer(IN p_id INT)
 BEGIN
@@ -371,7 +353,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- Function escalar
+-- Scalar function
 DELIMITER //
 CREATE FUNCTION fn_customer_full_name(p_id INT) RETURNS VARCHAR(200)
   READS SQL DATA
@@ -386,7 +368,7 @@ END //
 DELIMITER ;
 ```
 
-**Chamar no FreePascal/Lazarus:**
+**Calling it from FreePascal/Lazarus:**
 
 ```pascal
 { Procedure }
@@ -394,19 +376,19 @@ LQuery.SQL.Text := 'CALL sp_deactivate_customer(:p_id)';
 LQuery.ParamByName('p_id').AsInteger := ACustomerId;
 LQuery.ExecSQL;
 
-{ Function escalar }
+{ Scalar function }
 LQuery.SQL.Text := 'SELECT fn_customer_full_name(:p_id) AS full_name';
 LQuery.ParamByName('p_id').AsInteger := ACustomerId;
 LQuery.Open;
 LFullName := LQuery.FieldByName('full_name').AsString;
 ```
 
-> **Nota:** MySQL Procedures são chamadas com `CALL`, Functions com `SELECT`. Procedures podem retornar result sets via `SELECT` dentro do corpo.
+> **Note:** MySQL Procedures are called with `CALL`, Functions with `SELECT`. Procedures can return result sets via a `SELECT` inside the body.
 
-## ENUM e SET
+## ENUM and SET
 
 ```sql
--- ENUM: valor único de uma lista
+-- ENUM: single value from a list
 CREATE TABLE orders (
   id        INT AUTO_INCREMENT PRIMARY KEY,
   status    ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled')
@@ -414,18 +396,18 @@ CREATE TABLE orders (
   priority  ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium'
 );
 
--- SET: múltiplos valores de uma lista
+-- SET: multiple values from a list
 CREATE TABLE products (
   id      INT AUTO_INCREMENT PRIMARY KEY,
   name    VARCHAR(100),
   tags    SET('new', 'sale', 'featured', 'limited') NOT NULL DEFAULT ''
 );
 
--- Inserir SET
-INSERT INTO products (name, tags) VALUES ('Camisa', 'new,featured');
+-- Insert SET
+INSERT INTO products (name, tags) VALUES ('Shirt', 'new,featured');
 ```
 
-**No FreePascal/Lazarus (mapear para enum Pascal):**
+**In FreePascal/Lazarus (map to a Pascal enum):**
 
 ```pascal
 type
@@ -436,10 +418,10 @@ const
     'pending', 'processing', 'shipped', 'delivered', 'cancelled'
   );
 
-{ Ler do banco }
+{ Read from the database }
 LOrder.Status := StringToOrderStatus(LQuery.FieldByName('status').AsString);
 
-{ Gravar no banco }
+{ Write to the database }
 LQuery.ParamByName('status').AsString := ORDER_STATUS_NAMES[AOrder.Status];
 ```
 
@@ -448,7 +430,7 @@ LQuery.ParamByName('status').AsString := ORDER_STATUS_NAMES[AOrder.Status];
 ```sql
 DELIMITER //
 
--- Trigger BEFORE INSERT para validação
+-- BEFORE INSERT trigger for validation
 CREATE TRIGGER trg_customer_before_insert BEFORE INSERT ON customers
 FOR EACH ROW
 BEGIN
@@ -459,7 +441,7 @@ BEGIN
   END IF;
 END //
 
--- Trigger BEFORE UPDATE para atualizar timestamp
+-- BEFORE UPDATE trigger to refresh the timestamp
 CREATE TRIGGER trg_customer_before_update BEFORE UPDATE ON customers
 FOR EACH ROW
 BEGIN
@@ -469,30 +451,41 @@ END //
 DELIMITER ;
 ```
 
-## Transactions e Isolation Levels
+## Transactions and Isolation Levels
 
-### Níveis de Isolamento no MySQL
+### Isolation Levels in MySQL
 
-| Nível | SQLdb/Zeos | Uso |
+With SQLdb, set the isolation level with SQL before starting the transaction (`TSQLTransaction.Params` is not used by the MySQL driver):
+
+| Level | SQL | Use |
 |-------|---------|-----|
-| **Read Uncommitted** | `xiDirtyRead` | Quase nunca — lê dados não commitados |
-| **Read Committed** | `xiReadCommitted` | ✅ Padrão recomendado |
-| **Repeatable Read** | `xiRepeatableRead` | Padrão do InnoDB — snapshot no início da tx |
-| **Serializable** | `xiSerializable` | Máxima consistência (locks implícitos) |
+| **Read Uncommitted** | `SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED` | Almost never — reads uncommitted data |
+| **Read Committed** | `... READ COMMITTED` | ✅ Recommended default |
+| **Repeatable Read** | `... REPEATABLE READ` | InnoDB default — snapshot at the start of the tx |
+| **Serializable** | `... SERIALIZABLE` | Maximum consistency (implicit locks) |
 
-> **Nota:** O isolamento padrão do InnoDB é `REPEATABLE READ`, diferente de Firebird/PostgreSQL que usam `READ COMMITTED`.
-
-### Transação Explícita
+> **Note:** InnoDB's default isolation is `REPEATABLE READ`, unlike Firebird/PostgreSQL which use `READ COMMITTED`.
 
 ```pascal
-procedure ExecuteInTransaction(AConnection: TSQLConnection; AProc: TProc);
+FConnection.ExecuteDirect('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
+```
+
+### Explicit Transaction
+
+```pascal
+type
+  { FPC 3.2 has no anonymous methods: the work is a method }
+  TTransactionWork = procedure of object;
+
+procedure ExecuteInTransaction(ATransaction: TSQLTransaction; AWork: TTransactionWork);
 begin
-  AConnection.StartTransaction;
+  if not ATransaction.Active then
+    ATransaction.StartTransaction;
   try
-    AProc;
-    AConnection.Commit;
+    AWork();
+    ATransaction.Commit;
   except
-    AConnection.Rollback;
+    ATransaction.Rollback;
     raise;
   end;
 end;
@@ -501,20 +494,22 @@ end;
 ### SAVEPOINT
 
 ```pascal
-FConnection.StartTransaction;
+if FTransaction.Active then
+  FTransaction.Commit; { SQLdb may have started it implicitly }
+FTransaction.StartTransaction;
 try
   FCustomerRepo.Insert(LCustomer);
 
-  FConnection.ExecSQL('SAVEPOINT before_order');
+  FConnection.ExecuteDirect('SAVEPOINT before_order');
   try
     FOrderRepo.Insert(LOrder);
   except
-    FConnection.ExecSQL('ROLLBACK TO SAVEPOINT before_order');
+    FConnection.ExecuteDirect('ROLLBACK TO SAVEPOINT before_order');
   end;
 
-  FConnection.Commit;
+  FTransaction.Commit;
 except
-  FConnection.Rollback;
+  FTransaction.Rollback;
   raise;
 end;
 ```
@@ -523,20 +518,20 @@ end;
 
 | Feature | InnoDB | MyISAM |
 |---------|--------|--------|
-| Transactions | ✅ Sim | ❌ Não |
-| Foreign Keys | ✅ Sim | ❌ Não |
-| Row-level Locking | ✅ Sim | ❌ Table-level |
-| Full-Text Search | ✅ Sim (5.6+) | ✅ Sim |
-| Crash Recovery | ✅ Sim | ❌ Não |
+| Transactions | ✅ Yes | ❌ No |
+| Foreign Keys | ✅ Yes | ❌ No |
+| Row-level Locking | ✅ Yes | ❌ Table-level |
+| Full-Text Search | ✅ Yes (5.6+) | ✅ Yes |
+| Crash Recovery | ✅ Yes | ❌ No |
 
-> **Regra:** Use **sempre InnoDB** (`ENGINE=InnoDB`). Nunca MyISAM em novos projetos.
+> **Rule:** **Always use InnoDB** (`ENGINE=InnoDB`). Never MyISAM in new projects.
 
-## Criação de Schema — Script de Migração
+## Schema Creation — Migration Script
 
 ```sql
 /* migration_001_initial_schema.sql */
 
-/* ===== Tabelas ===== */
+/* ===== Tables ===== */
 CREATE TABLE IF NOT EXISTS customers (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   name       VARCHAR(100) NOT NULL,
@@ -609,11 +604,11 @@ END //
 DELIMITER ;
 ```
 
-## Migração de Schema no FreePascal/Lazarus
+## Schema Migration in FreePascal/Lazarus
 
 ```pascal
 /// <summary>
-///   Verifica se uma tabela existe no MySQL.
+///   Checks whether a table exists in MySQL.
 /// </summary>
 function TableExists(AConnection: TSQLConnection;
   const ATableName: string): Boolean;
@@ -622,7 +617,7 @@ var
 begin
   LQuery := TSQLQuery.Create(nil);
   try
-    LQuery.Connection := AConnection;
+    LQuery.DataBase := AConnection;
     LQuery.SQL.Text :=
       'SELECT COUNT(*) FROM information_schema.tables ' +
       'WHERE table_schema = DATABASE() AND table_name = :name';
@@ -635,7 +630,7 @@ begin
 end;
 
 /// <summary>
-///   Verifica se uma coluna existe em uma tabela.
+///   Checks whether a column exists in a table.
 /// </summary>
 function ColumnExists(AConnection: TSQLConnection;
   const ATableName, AColumnName: string): Boolean;
@@ -644,7 +639,7 @@ var
 begin
   LQuery := TSQLQuery.Create(nil);
   try
-    LQuery.Connection := AConnection;
+    LQuery.DataBase := AConnection;
     LQuery.SQL.Text :=
       'SELECT COUNT(*) FROM information_schema.columns ' +
       'WHERE table_schema = DATABASE() AND table_name = :table AND column_name = :col';
@@ -658,48 +653,43 @@ begin
 end;
 ```
 
-## Tratamento de Erros MySQL
+## MySQL Error Handling
+
+SQLdb raises `ESQLDatabaseError` (unit `sqldb`) with the MySQL error number in `ErrorCode` and the SQLSTATE in `SQLState`:
 
 ```pascal
+const
+  { Common MySQL error codes }
+  ER_DUP_ENTRY            = 1062; { duplicate key }
+  ER_ROW_IS_REFERENCED_2  = 1451; { FK restrict }
+  ER_NO_REFERENCED_ROW_2  = 1452; { FK no parent }
+  ER_LOCK_WAIT_TIMEOUT    = 1205;
+  ER_LOCK_DEADLOCK        = 1213;
+  CR_SERVER_GONE_ERROR    = 2006;
+  CR_SERVER_LOST          = 2013;
+
+try
+  LQuery.ExecSQL;
 except
-  on E: EFDDBEngineException do
+  on E: ESQLDatabaseError do
   begin
-    case E.Kind of
-      ekUKViolated:
-        raise EDuplicateException.Create('Registro duplicado: ' + E.Message);
-      ekFKViolated:
-        raise EDependencyException.Create('Violação de FK: ' + E.Message);
-      ekRecordLocked:
-        raise EConflictException.Create('Registro bloqueado — deadlock');
-      ekServerGone:
-        raise EConnectionLostException.Create('Conexão com MySQL perdida');
+    case E.ErrorCode of
+      ER_DUP_ENTRY:
+        raise EDuplicateException.Create('Duplicate record: ' + E.Message);
+      ER_ROW_IS_REFERENCED_2, ER_NO_REFERENCED_ROW_2:
+        raise EDependencyException.Create('FK violation: ' + E.Message);
+      ER_LOCK_DEADLOCK, ER_LOCK_WAIT_TIMEOUT:
+        raise EConflictException.Create('Record locked — deadlock');
+      CR_SERVER_GONE_ERROR, CR_SERVER_LOST:
+        raise EConnectionLostException.Create('Connection to MySQL lost');
     else
       raise;
     end;
   end;
 end;
-
-{ Verificar código de erro MySQL específico }
-except
-  on E: EFDDBEngineException do
-  begin
-    { Códigos de erro MySQL comuns: }
-    { 1062 = ER_DUP_ENTRY (duplicate key) }
-    { 1451 = ER_ROW_IS_REFERENCED_2 (FK restrict) }
-    { 1452 = ER_NO_REFERENCED_ROW_2 (FK no parent) }
-    { 1213 = ER_LOCK_DEADLOCK }
-    { 1205 = ER_LOCK_WAIT_TIMEOUT }
-    { 2006 = CR_SERVER_GONE_ERROR }
-    { 2013 = CR_SERVER_LOST }
-    if E.Errors[0].ErrorCode = 1062 then
-      raise EDuplicateException.Create('Valor duplicado')
-    else
-      raise;
-  end;
-end;
 ```
 
-## CTEs e Window Functions (MySQL 8.0+)
+## CTEs and Window Functions (MySQL 8.0+)
 
 ```sql
 -- CTE (MySQL 8.0+)
@@ -711,7 +701,7 @@ FROM active_customers ac
 LEFT JOIN orders o ON o.customer_id = ac.id
 GROUP BY ac.id, ac.name;
 
--- CTE Recursiva (hierarquia)
+-- Recursive CTE (hierarchy)
 WITH RECURSIVE category_tree AS (
   SELECT id, name, parent_id, 0 AS level
   FROM categories WHERE parent_id IS NULL
@@ -732,10 +722,10 @@ FROM (
 ) ranked;
 ```
 
-## UUID como Primary Key
+## UUID as Primary Key
 
 ```sql
--- Gerar UUID no MySQL
+-- Generate a UUID in MySQL
 CREATE TABLE sessions (
   id        CHAR(36) NOT NULL DEFAULT (UUID()) PRIMARY KEY,
   user_id   INT NOT NULL,
@@ -743,24 +733,30 @@ CREATE TABLE sessions (
   INDEX idx_session_user (user_id)
 ) ENGINE=InnoDB;
 
--- MySQL 8.0+: UUID() como DEFAULT
--- MySQL < 8.0: gerar no FreePascal/Lazarus e enviar como parâmetro
+-- MySQL 8.0+: UUID() as DEFAULT
+-- MySQL < 8.0: generate it in FreePascal/Lazarus and send it as a parameter
 ```
 
-**No FreePascal/Lazarus:**
+**In FreePascal/Lazarus:**
 
 ```pascal
 uses
-  System.SysUtils;
+  SysUtils;
 
-{ Gerar UUID no FreePascal/Lazarus para MySQL < 8.0 }
-LQuery.ParamByName('id').AsString := TGUID.NewGuid.ToString;
+{ Generate a UUID in FreePascal/Lazarus for MySQL < 8.0 }
+var
+  LGuid: TGUID;
+begin
+  CreateGUID(LGuid);
+  // GUIDToString returns the GUID in braces: remove them for CHAR(36)
+  LQuery.ParamByName('id').AsString := Copy(GUIDToString(LGuid), 2, 36);
+end;
 ```
 
 ## Partitioning
 
 ```sql
--- Particionamento por RANGE
+-- RANGE partitioning
 CREATE TABLE orders (
   id          INT AUTO_INCREMENT,
   customer_id INT NOT NULL,
@@ -776,77 +772,77 @@ PARTITION BY RANGE (YEAR(order_date)) (
 );
 ```
 
-## Diferenças Chave: MySQL vs Firebird vs PostgreSQL
+## Key Differences: MySQL vs Firebird vs PostgreSQL
 
 | Feature | MySQL | Firebird | PostgreSQL |
 |---------|-------|----------|------------|
 | Auto-increment | `AUTO_INCREMENT` | Generator + BI Trigger | `SERIAL` / `IDENTITY` |
-| Obter ID gerado | `LAST_INSERT_ID()` | `RETURNING id` | `RETURNING id` |
-| UPSERT | `ON DUPLICATE KEY UPDATE` | Não nativo (FB5 parcial) | `ON CONFLICT` |
-| JSON | `JSON` (5.7+) | Não nativo | `JSONB` (indexável) |
-| Full-Text Search | `FULLTEXT` index | Não nativo | `tsvector` |
-| ENUM | `ENUM(...)` nativo | Domain + CHECK | `CREATE TYPE` |
-| Embedded | Não | Sim (fbclient.dll) | Não |
+| Get the generated ID | `LAST_INSERT_ID()` | `RETURNING id` | `RETURNING id` |
+| UPSERT | `ON DUPLICATE KEY UPDATE` | Not native (partial in FB5) | `ON CONFLICT` |
+| JSON | `JSON` (5.7+) | Not native | `JSONB` (indexable) |
+| Full-Text Search | `FULLTEXT` index | Not native | `tsvector` |
+| ENUM | Native `ENUM(...)` | Domain + CHECK | `CREATE TYPE` |
+| Embedded | No | Yes (fbclient.dll) | No |
 | Engine Choice | InnoDB, MyISAM, etc. | Single engine | Single engine |
-| Charset recomendado | `utf8mb4` | `UTF8` | `UTF8` |
-| Driver SQLdb/Zeos | `MySQL` | `FB` | `PG` |
+| Recommended charset | `utf8mb4` | `UTF8` | `UTF8` |
+| SQLdb connection | `TMySQL80Connection` | `TIBConnection` | `TPQConnection` |
 | Client Library | `libmysql.dll` | `fbclient.dll` | `libpq.dll` |
 | Default Isolation | Repeatable Read | Read Committed | Read Committed |
 | Stored Procs | `CALL sp()` | `EXECUTE PROCEDURE` | `CALL sp()` (PG 11+) |
-| Windows Functions | 8.0+ | 3.0+ (básico) | Amplo |
-| CTEs | 8.0+ | 3.0+ | Todas versões |
+| Windows Functions | 8.0+ | 3.0+ (basic) | Extensive |
+| CTEs | 8.0+ | 3.0+ | All versions |
 
-## Anti-Patterns MySQL a Evitar
+## MySQL Anti-Patterns to Avoid
 
 ```pascal
-// ❌ Concatenar SQL
+// ❌ Concatenating SQL
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = ''' + AName + '''';
 
-// ✅ Parâmetros parametrizados
+// ✅ Parameterized queries
 LQuery.SQL.Text := 'SELECT * FROM customers WHERE name = :name';
 LQuery.ParamByName('name').AsString := AName;
 
-// ❌ Usar utf8 (3 bytes, não suporta emoji)
-Result.Params.Values['CharacterSet'] := 'utf8';
+// ❌ Using utf8 (3 bytes, no emoji support)
+Result.CharSet := 'utf8';
 
-// ✅ Usar utf8mb4 (4 bytes, suporte completo)
-Result.Params.Values['CharacterSet'] := 'utf8mb4';
+// ✅ Using utf8mb4 (4 bytes, full support)
+Result.CharSet := 'utf8mb4';
 
-// ❌ Tentar usar RETURNING (não existe no MySQL!)
+// ❌ Trying to use RETURNING (it does not exist in MySQL!)
 LQuery.SQL.Text := 'INSERT INTO ... RETURNING id';
 
-// ✅ Usar LAST_INSERT_ID()
+// ✅ Use LAST_INSERT_ID()
 LQuery.ExecSQL;
 LQuery.SQL.Text := 'SELECT LAST_INSERT_ID()';
 LQuery.Open;
 
-// ❌ Usar MyISAM para tabelas novas
+// ❌ Using MyISAM for new tables
 CREATE TABLE t (...) ENGINE=MyISAM;
 
-// ✅ Usar InnoDB sempre
+// ✅ Always use InnoDB
 CREATE TABLE t (...) ENGINE=InnoDB;
 
-// ❌ SELECT * sem LIMIT
+// ❌ SELECT * without LIMIT
 LQuery.SQL.Text := 'SELECT * FROM orders';
 
-// ✅ LIMIT para paginação
+// ✅ LIMIT for pagination
 LQuery.SQL.Text := 'SELECT id, customer_id, total FROM orders LIMIT :limit OFFSET :offset';
 
-// ❌ Ignorar índices em colunas de WHERE/JOIN
-// ✅ Criar índices para colunas usadas em filtros
+// ❌ Ignoring indexes on WHERE/JOIN columns
+// ✅ Create indexes for columns used in filters
 ```
 
-## Checklist MySQL
+## MySQL Checklist
 
-- [ ] Driver `MySQL` configurado no SQLdb/Zeos?
-- [ ] `CharacterSet := 'utf8mb4'` (NÃO `utf8`)?
-- [ ] `libmysql.dll` (32/64-bit) no PATH ou `VendorLib`?
-- [ ] Tabelas criadas com `ENGINE=InnoDB`?
-- [ ] `AUTO_INCREMENT` nas PKs com `LAST_INSERT_ID()` no FreePascal/Lazarus?
-- [ ] Queries parametrizadas (sem concatenação)?
-- [ ] Transactions explícitas para operações compostas?
-- [ ] Erros tratados via `EFDDBEngineException.Kind`?
-- [ ] Índices criados para colunas em WHERE e JOIN?
-- [ ] Foreign Keys com `ON DELETE`/`ON UPDATE` apropriados?
-- [ ] `COLLATE utf8mb4_unicode_ci` nas tabelas para comparação correta?
-- [ ] `information_schema` para verificar metadata?
+- [ ] `TMySQL80Connection` (or the version matching the client library) with a `TSQLTransaction`?
+- [ ] `CharSet := 'utf8mb4'` (NOT `utf8`)?
+- [ ] `libmysql.dll` (32/64-bit) in the PATH or loaded via `TSQLDBLibraryLoader`?
+- [ ] Tables created with `ENGINE=InnoDB`?
+- [ ] `AUTO_INCREMENT` on PKs with `LAST_INSERT_ID()` in FreePascal/Lazarus?
+- [ ] Parameterized queries (no concatenation)?
+- [ ] Explicit transactions for compound operations?
+- [ ] Errors handled via `ESQLDatabaseError.ErrorCode`?
+- [ ] Indexes created for columns in WHERE and JOIN?
+- [ ] Foreign Keys with appropriate `ON DELETE`/`ON UPDATE`?
+- [ ] `COLLATE utf8mb4_unicode_ci` on tables for correct comparison?
+- [ ] `information_schema` to check metadata?

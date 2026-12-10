@@ -1,90 +1,90 @@
 # Frameworks — FreePascal/Lazarus Spec-Kit
 
-## Frameworks Suportados
+## Supported Frameworks
 
-Este spec-kit oferece suporte a frameworks robustos e consolidados no ecossistema FreePascal e Lazarus.
+This spec-kit supports robust, well-established frameworks in the FreePascal and Lazarus ecosystem.
 
-### Horse (REST API Minimalista)
+### Horse (Minimalist REST API)
 
-- **Quando usar:** APIs REST, microsserviços, prototipagem rápida
-- **Estilo:** Minimalista, inspirado no Express.js
-- **Características:** Middleware chain, baixo acoplamento, rápido de configurar
-- **Instalação:** `boss install horse`
+- **When to use:** REST APIs, microservices, rapid prototyping
+- **Style:** Minimalist, inspired by Express.js
+- **Characteristics:** Middleware chain, low coupling, quick to set up
+- **Installation:** `boss install horse`
 - **Skills:** `.gemini/skills/horse-framework/SKILL.md`
 - **Rules:** `.cursor/rules/horse-patterns.md`
 
-### Projeto ACBr (Automação Comercial e Fiscal)
+### ACBr Project (Commercial and Fiscal Automation)
 
-- **Quando usar:** Emissão de documentos fiscais (NF-e, NFC-e, CT-e, SAT), TEF, Boletos e acesso a hardware.
-- **Arquitetura:** Não agrupe componentes visuais diretamente nos formulários. Crie Serviços/Adapters (`INFeService`) que isolem o componente `TACBrNFe`.
+- **When to use:** Issuing fiscal documents (NF-e, NFC-e, CT-e, SAT), TEF, Boletos and hardware access.
+- **Architecture:** Do not group visual components directly in forms. Create Services/Adapters (`INFeService`) that isolate the `TACBrNFe` component.
 - **Skills:** `.gemini/skills/acbr-components/SKILL.md`
 - **Rules:** `.cursor/rules/acbr-patterns.md`
 
 ### IntraWeb Framework
 
-- **Quando usar:** Migração de ERPs desktop para Web com paradigma stateful baseado no servidor (Server-side rendered (AJAX/Postbacks)).
-- **Atenção:** Evite o uso de variáveis globais (que vazam state cross-session). Direcione o estado transiente sempre em instâncias do `UserSession`.
+- **When to use:** Migrating desktop ERPs to the Web with a server-based stateful paradigm (Server-side rendered (AJAX/Postbacks)).
+- **Caution:** Avoid using global variables (they leak state across sessions). Always keep transient state in `UserSession` instances.
 - **Skills:** `.gemini/skills/intraweb-framework/SKILL.md`
 - **Rules:** `.cursor/rules/intraweb-patterns.md`
 
 ### Delphi -> Lazarus Migration
 
-- **Quando usar:** Port de projetos Delphi (especialmente IntraWeb) para Lazarus/FreePascal sem alterar regra de negocio.
-- **Triggers:** migrar Delphi para Lazarus, FireDAC -> Zeos, DFM -> LFM, ajuste de `System.*`/`VCL.*`, comando `RETOMAR`.
-- **Skill completa:** `.gemini/skills/delphi-lazarus-migration/SKILL.md`
-- **Skill curta (checklist):** `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
-- **Rule Cursor:** `.cursor/rules/delphi-lazarus-migration-patterns.md`
+- **When to use:** Porting Delphi projects (especially IntraWeb) to Lazarus/FreePascal without changing business rules.
+- **Triggers:** migrate Delphi to Lazarus, FireDAC -> Zeos, DFM -> LFM, adjusting `System.*`/`VCL.*`, `RESUME` command.
+- **Full skill:** `.gemini/skills/delphi-lazarus-migration/SKILL.md`
+- **Short skill (checklist):** `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
+- **Cursor rule:** `.cursor/rules/delphi-lazarus-migration-patterns.md`
 
 ### Firebird Database
 
-- **Quando usar:** Banco principal do ecossistema FreePascal/Lazarus, com PSQL e transações ACID.
-- **Acesso:** Via SQLdb/Zeos (driver `FB`).
-- **Características:** Generators/Sequences, Domains, Triggers.
-- **Regras críticas:** Dialect 3 SEMPRE, CharacterSet UTF8, manipulação via SQLdb.
+- **When to use:** Main database of the FreePascal/Lazarus ecosystem, with PSQL and ACID transactions.
+- **Access:** Via SQLdb/Zeos (`FB` driver).
+- **Characteristics:** Generators/Sequences, Domains, Triggers.
+- **Critical rules:** Dialect 3 ALWAYS, CharacterSet UTF8, handling via SQLdb.
 - **Skills:** `.gemini/skills/firebird-database/SKILL.md`
 - **Rules:** `.cursor/rules/firebird-patterns.md`
 
 ### PostgreSQL Database
 
-- **Quando usar:** Projetos cloud-native ou microsserviços que usufruam de JSONB, Full-Text Search e CTEs.
-- **Acesso:** Via SQLdb/Zeos (driver `PG`) — client library `libpq.dll`.
-- **Características:** IDENTITY, JSONB indexável.
+- **When to use:** Cloud-native projects or microservices that benefit from JSONB, Full-Text Search and CTEs.
+- **Access:** Via SQLdb/Zeos (`PG` driver) — client library `libpq.dll`.
+- **Characteristics:** IDENTITY, indexable JSONB.
 - **Skills:** `.gemini/skills/postgresql-database/SKILL.md`
 - **Rules:** `.cursor/rules/postgresql-patterns.md`
 
 ### MySQL / MariaDB Database
 
-- **Acesso:** Via SQLdb/Zeos (driver `MySQL`).
-- **Características:** AUTO_INCREMENT, `LAST_INSERT_ID()`, JSON nativo.
-- **Regras práticas:** `utf8mb4` SEMPRE (nunca `utf8`), `InnoDB` SEMPRE.
+- **Access:** Via SQLdb/Zeos (`MySQL` driver).
+- **Characteristics:** AUTO_INCREMENT, `LAST_INSERT_ID()`, native JSON.
+- **Practical rules:** `utf8mb4` ALWAYS (never `utf8`), `InnoDB` ALWAYS.
 - **Skills:** `.gemini/skills/mysql-database/SKILL.md`
 - **Rules:** `.cursor/rules/mysql-patterns.md`
 
 ### Threading & Multi-Threading
 
-- **Quando usar:** Operações demoradas que bloqueiam a UI LCL.
-- **Abordagens:** Derivação direta de `TThread` (herança do método `Execute`).
-- **Regra de Ouro:** NUNCA acessar LCL de thread secundária cega → use `TThread.Synchronize` (bloqueante) ou `TThread.Queue` (não-bloqueante).
-- **Thread-Safety:** `TCriticalSection` (sempre Enter antes e Leave do finally).
+- **When to use:** Long-running operations that block the LCL UI.
+- **Approaches:** Direct derivation from `TThread` (overriding the `Execute` method).
+- **Golden Rule:** NEVER access the LCL from an unsynchronized secondary thread → use `TThread.Synchronize` (blocking) or `TThread.Queue` (non-blocking).
+- **Thread-Safety:** `TCriticalSection` (always Enter before, and Leave in the finally).
 - **Skills:** `.gemini/skills/threading/SKILL.md`
 - **Rules:** `.cursor/rules/threading-patterns.md`
 
-## Decisão de Framework
+## Framework Decision
 
 ```
-Preciso de Banco de Dados?
-├── Corporativo robusto com PSQL, transactions → Firebird
-├── Projetos modernos, web, microsserviços → PostgreSQL
+Do I need a Database?
+├── Robust enterprise with PSQL, transactions → Firebird
+├── Modern projects, web, microservices → PostgreSQL
 └── Web hosting, LAMP stack → MySQL / MariaDB
 ```
 ```
-Preciso de UI/Visual?
-├── Desktop Nativo LCL → LCL
-├── Emissão Fiscal / Terminais → ACBr
-└── Web SPA Nativo FreePascal → IntraWeb
+Do I need a UI/Visual layer?
+├── Native LCL Desktop → LCL
+├── Fiscal Issuing / Terminals → ACBr
+└── Native FreePascal Web SPA → IntraWeb
 ```
 
-## Regra de Ouro Transversal (Memória e Exceções)
+## Cross-Cutting Golden Rule (Memory and Exceptions)
 
-1. **Zere a possibilidade de Memory Leaks**: Qualquer Classe instanciada via método construtor local deve ser liberada num bloco `finally` adjacente.
-2. **Exceções Tipadas**: Evite omitir stacks base com `except on e: exception do`.
+1. **Eliminate any chance of Memory Leaks**: Any Class instantiated via a local constructor call must be freed in an adjacent `finally` block.
+2. **Typed Exceptions**: Avoid hiding base stacks with `except on e: exception do`.

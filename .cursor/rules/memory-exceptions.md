@@ -1,13 +1,13 @@
 ---
-description: Boas práticas de gerenciamento de memória (try..finally), vazamento de memória e tratamento focado de exceções em FreePascal/Lazarus
+description: Best practices for memory management (try..finally), memory leaks and focused exception handling in FreePascal/Lazarus
 globs: *.pas, *.dfm, *.LCL, *.lpi, *.lpr
 ---
 
-# Regras de Memória e Exceções (FreePascal/Lazarus)
+# Memory and Exception Rules (FreePascal/Lazarus)
 
-- **Sempre utilize `try..finally`** assim que instanciar um objeto (`.Create`), colocando o `.Free` ou `FreeAndNil()` no `finally`. Abertura do `try` deve ser IMEDIATAMENTE na próxima linha da criação.
-- **NÃO crie múltiplos objetos fora de um bloco seguro.** Se você tiver dependências entre eles, aninhe os blocos `try..finally`. Instanciou, `try` na linha de baixo.
-- **Prefira Interfaces (IInterface)** sempre que construir classes injetáveis de Serviços e Repositórios para se beneficiar da Gestão por Contagem de Referência do compilador (ARC), reduzindo poluição e eliminando o risco de instanciar sem chamadas `Free`.
-- **NÃO "Cale" Exceções:** Ao implementar blocos `try..except`, sempre defina o tipo exato do erro a tratar (Ex: `on E: EFDDBEngineException do`). NÃO use exceptions cegas genéricas ou supressão brutal (`try ... except ... end`) a menos que explicitamente exigido e com documentação/justificativa extensa.
-- **DDD Exceptions:** Para falhas de lógica corporativa, emita Exceções personalizadas que herdam de `Exception` (Ex: `raise EBusinessRuleException.Create('Idade inválida para essa operação');`).
-- **Relançamento Seguro:** Use a palavra `raise;` pura quando quiser repassar o stacktrace pra frente num `except`. Padrão: Tratamento em Infra, captura/intercepto/log e `raise;` puro.
+- **Always use `try..finally`** as soon as you instantiate an object (`.Create`), placing `.Free` or `FreeAndNil()` in the `finally`. The `try` must open IMMEDIATELY on the line following the creation.
+- **DO NOT create multiple objects outside a safe block.** If they depend on each other, nest the `try..finally` blocks. Instantiated? `try` on the next line.
+- **Prefer Interfaces (IInterface)** whenever you build injectable Service and Repository classes, to benefit from the compiler's Reference Counting management (ARC), reducing clutter and eliminating the risk of instantiating without `Free` calls.
+- **DO NOT "Swallow" Exceptions:** When implementing `try..except` blocks, always specify the exact error type to handle (e.g. `on E: EDatabaseError do`, unit `db`). DO NOT use blind generic exceptions or brute suppression (`try ... except ... end`) unless explicitly required and with extensive documentation/justification.
+- **DDD Exceptions:** For business-logic failures, raise custom Exceptions that inherit from `Exception` (e.g. `raise EBusinessRuleException.Create('Invalid age for this operation');`).
+- **Safe Re-raising:** Use the bare `raise;` keyword when you want to pass the stack trace forward in an `except`. Pattern: handling in Infra, catch/intercept/log and bare `raise;`.

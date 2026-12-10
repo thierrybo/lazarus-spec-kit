@@ -1,31 +1,31 @@
 ---
-description: "Projeto ACBr - Boas práticas, prefixos, injeção de dependências e isolamento de componentes fiscais"
+description: "ACBr Project - Best practices, prefixes, dependency injection and isolation of fiscal components"
 globs: ["**/*.pas", "**/*.lfm"]
 alwaysApply: false
 ---
 
-# Projeto ACBr — Cursor Rules
+# ACBr Project — Cursor Rules
 
-Use estas regras ao trabalhar com componentes da suíte **Projeto ACBr** (Automação Comercial Brasil) em aplicações FreePascal/Lazarus.
+Use these rules when working with components of the **ACBr Project** suite (Brazilian Commercial Automation) in FreePascal/Lazarus applications.
 
-## Isolamento e Padrões (SOLID)
+## Isolation and Patterns (SOLID)
 
-- ❌ **Não instancie ou acople os componentes ACBr diretamente nos formulários de UI** (ex: colocar um `TACBrNFe` dentro do `TfrmEmissao.lfm`).
-- ✅ **Crie abstrações ou classes de Serviço** (ex: `TNFeService`) em Módulos de Domínio/Infra que encapsulem o `TACBrNFe`.
-- O formulário só deve disparar uma interface, por exemplo: `INFeService.Emitir(Nota)`.
+- ❌ **Do not instantiate or couple ACBr components directly in UI forms** (e.g. placing a `TACBrNFe` inside `TfrmEmissao.lfm`).
+- ✅ **Create abstractions or Service classes** (e.g. `TNFeService`) in Domain/Infra Modules that encapsulate `TACBrNFe`.
+- The form should only call an interface, for example: `INFeService.Emitir(Nota)`.
 
-## Gerenciamento de Memória
+## Memory Management
 
-- Componentes ACBr criados dinamicamente em Services **sempre** devem ser liberados apropriadamente (Try/Finally ou criados como Child de DataModules mantidos por injeção).
+- ACBr components created dynamically in Services must **always** be released properly (Try/Finally or created as Children of DataModules held via injection).
   
 ```pascal
-// Exemplo de criação dinâmica encapsulada
+// Example of encapsulated dynamic creation
 var
   LAcbrNFe: TACBrNFe;
 begin
   LAcbrNFe := TACBrNFe.Create(nil);
   try
-    // Configurações e uso
+    // Configuration and usage
     LAcbrNFe.Configuracoes.Certificados.NumeroSerie := 'XYZ';
   finally
     LAcbrNFe.Free;
@@ -33,18 +33,18 @@ begin
 end;
 ```
 
-## Configurações Dinâmicas
+## Dynamic Configuration
 
-- Evite ler de arquivos `.ini` via UI. Carregue as configurações via uma camada de configuração do sistema (`IConfiguration`) e injete-a no serviço que encapsula a ACBr.
+- Avoid reading `.ini` files via the UI. Load the configuration through a system configuration layer (`IConfiguration`) and inject it into the service that encapsulates ACBr.
 
-## Tratamento de Erros e Retornos
+## Error Handling and Return Values
 
-- Capture exceções específicas do ACBr quando possível.
-- Converta retornos longos do componente (ex: status, motivos de rejeição) em Object Results/Records da aplicação em vez de prender a aplicação à string formatação natural do componente.
+- Catch ACBr-specific exceptions when possible.
+- Convert long component return values (e.g. status, rejection reasons) into application Object Results/Records instead of tying the application to the component's natural string formatting.
 
-## Convenções de Prefixos (UI/Design Time)
+## Prefix Conventions (UI/Design Time)
 
-Se precisar dropar o componente ou instanciá-lo em tempo de execução, siga estas convenções de nomes:
+If you need to drop the component or instantiate it at runtime, follow these naming conventions:
 - **TACBrNFe:** `acbrNFe`
 - **TACBrCTe:** `acbrCTe`
 - **TACBrBoleto:** `acbrBoleto`

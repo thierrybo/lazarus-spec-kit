@@ -1,50 +1,50 @@
 ---
-description: "Ativacao e guardrails para migracao Delphi/IntraWeb -> Lazarus com equivalencia funcional"
+description: "Activation and guardrails for Delphi/IntraWeb -> Lazarus migration with functional equivalence"
 globs: ["**/*.pas", "**/*.lfm", "**/*.lpr", "**/*.lpi", "**/*.dpr", "**/*.dproj", "**/*.dfm"]
 alwaysApply: false
 ---
 
 # Delphi -> Lazarus Migration - Cursor Rules
 
-Aplique estas regras quando o pedido envolver migracao Delphi para Lazarus.
+Apply these rules when the request involves migrating from Delphi to Lazarus.
 
-## Trigger de Ativacao
+## Activation Trigger
 
-Ativar quando houver termos como:
-- migrar Delphi para Lazarus
-- migracao IntraWeb
-- FireDAC para Zeos
-- DFM para LFM
-- System.* ou VCL.* para Lazarus/FPC
-- RETOMAR migracao
+Activate when there are terms such as:
+- migrate Delphi to Lazarus
+- IntraWeb migration
+- FireDAC to Zeos
+- DFM to LFM
+- System.* or VCL.* to Lazarus/FPC
+- RESUME migration
 
-## Modo de Skill
+## Skill Mode
 
-- Modo completo: usar `.gemini/skills/delphi-lazarus-migration/SKILL.md`
-- Modo curto/checklist: usar `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
+- Full mode: use `.gemini/skills/delphi-lazarus-migration/SKILL.md`
+- Short/checklist mode: use `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
 
-### Prioridade Automatica da Versao Quick
+### Automatic Priority of the Quick Version
 
-Se o prompt contiver termos como `curto`, `resumo`, `rapido`, `checklist`,
-`versao curta` ou `objetivo`, priorizar:
+If the prompt contains terms such as `short`, `summary`, `quick`, `checklist`,
+`short version` or `objective`, prioritize:
 
 - `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
 
-Se o usuario pedir detalhamento completo, usar:
+If the user asks for full detail, use:
 
 - `.gemini/skills/delphi-lazarus-migration/SKILL.md`
 
-## Guardrails Obrigatorios
+## Mandatory Guardrails
 
-1. Nao refatorar logica de negocio.
-2. Nao corrigir SQL/tabelas/colunas.
-3. Nao alterar funcionalidades.
-4. Nao criar configuracao .ini de banco.
-5. Atualizar migration_log.md a cada arquivo concluido.
+1. Do not refactor business logic.
+2. Do not fix SQL/tables/columns.
+3. Do not change functionality.
+4. Do not create a database .ini configuration.
+5. Update migration_log.md after each completed file.
 
-## Sequencia Minima
+## Minimum Sequence
 
-1. Converter estrutura do projeto (.dpr/.dproj/.dfm).
-2. Converter units Delphi para FPC/Lazarus.
-3. Converter FireDAC para Zeos no DataModule.
-4. Compilar e registrar status.
+1. Convert the project structure (.dpr/.dproj/.dfm).
+2. Convert Delphi units to FPC/Lazarus.
+3. Convert FireDAC to Zeos in the DataModule.
+4. Compile and record the status.

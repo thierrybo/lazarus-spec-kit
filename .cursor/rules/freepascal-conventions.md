@@ -1,60 +1,60 @@
 ---
-description: "Convenções FreePascal Lazarus — nomenclatura, estilo, formatação"
+description: "FreePascal Lazarus conventions — naming, style, formatting"
 globs: ["**/*.pas", "**/*.pp", "**/*.lpr", "**/*.lpk"]
 alwaysApply: true
 ---
 
-# Convenções FreePascal Lazarus — Cursor Rules
+# FreePascal Lazarus Conventions — Cursor Rules
 
-## Nomenclatura
+## Naming
 
-- **PascalCase** para todos os identificadores
-- Palavras reservadas em **minúsculas** (`begin`, `end`, `if`, `nil`, `string`)
-- Prefixos: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (campos privados), `A` (parâmetros), `L` (variáveis locais)
-- Units: `Projeto.Camada.Dominio.Funcionalidade.pas` (ou `.pp`)
-- Componentes: prefixo de 3 letras (`btn`, `edt`, `lbl`, `cmb`, `pnl`, `qry`, `ds`, `con`)
+- **PascalCase** for all identifiers
+- Reserved words in **lowercase** (`begin`, `end`, `if`, `nil`, `string`)
+- Prefixes: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (private fields), `A` (parameters), `L` (local variables)
+- Units: `Project.Layer.Domain.Feature.pas` (or `.pp`)
+- Components: 3-letter prefix (`btn`, `edt`, `lbl`, `cmb`, `pnl`, `qry`, `ds`, `con`)
 
-## Formatação
+## Formatting
 
-- Indentação: 2 espaços
-- Limite: 120 caracteres por linha
-- `begin` na mesma linha para blocos `if`/`for`/`while`
-- `begin` em nova linha para corpo de métodos
+- Indentation: 2 spaces
+- Limit: 120 characters per line
+- `begin` on the same line for `if`/`for`/`while` blocks
+- `begin` on a new line for method bodies
 
-## Seções Obrigatórias da Unit
+## Mandatory Unit Sections
 
 ```pascal
-unit Nome;
+unit Name;
 interface
 uses { ... };
 type { Enums → Interfaces → Classes }
 implementation
-uses { imports extras };
-{ Implementação agrupada por classe }
+uses { extra imports };
+{ Implementation grouped by class }
 end.
 ```
 
-## Documentação
+## Documentation
 
-- PasDoc ou XMLDoc para métodos e propriedades públicas
-- Comentários em português para projetos brasileiros
-- Não comentar código auto-explicativo
+- PasDoc or XMLDoc for public methods and properties
+- Comments in English, for consistency across an international codebase
+- Do not comment self-explanatory code
 
-## Gerenciamento de Memória
+## Memory Management
 
-- `try/finally` com `Free` (ou `FreeAndNil`) para objetos temporários
-- Interfaces Corba ou COM para reference counting (ARC) se ativado
-- Variáveis locais com prefixo `L`
-- Owner pattern para componentes visuais (LCL)
+- `try/finally` with `Free` (or `FreeAndNil`) for temporary objects
+- Corba or COM interfaces for reference counting (ARC) if enabled
+- Local variables with the `L` prefix
+- Owner pattern for visual components (LCL)
 
-## Proibições (Atenção a Delphi-ismos)
+## Prohibitions (Watch Out for Delphi-isms)
 
-- ❌ Delphi-ismos: `.dfm` (use `.lfm`), `System.JSON` (use `FpJSON`), `GetLocaleFormatSettings` (use `DefaultFormatSettings`).
-- ❌ Assinaturas incorretas: Não use `override` ao implementar métodos de interface.
-- ❌ Listas tipadas sem compatibilidade: Prefira `specialize TFPGList<T>` (unit `fgl`) a `TList<T>`.
+- ❌ Delphi-isms: `.dfm` (use `.lfm`), `System.JSON` (use `FpJSON`), `GetLocaleFormatSettings` (use `DefaultFormatSettings`).
+- ❌ Incorrect signatures: Do not use `override` when implementing interface methods.
+- ❌ Typed lists without compatibility: Prefer `specialize TFPGList<T>` (`fgl` unit) over `TList<T>`.
 - ❌ `with` statement
-- ❌ Variáveis globais
-- ❌ Catch genérico (`except on E: Exception`) sem tratar ou relançar apropriadamente
-- ❌ Números mágicos — use constantes
-- ❌ Strings hardcoded — use `resourcestring` ou constantes
-- ❌ Métodos > 20 linhas
+- ❌ Global variables
+- ❌ Generic catch (`except on E: Exception`) without properly handling or re-raising
+- ❌ Magic numbers — use constants
+- ❌ Hardcoded strings — use `resourcestring` or constants
+- ❌ Methods > 20 lines

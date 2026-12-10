@@ -1,61 +1,61 @@
 ---
-description: "Padrões SOLID e Design Patterns para FreePascal — Repository, Service, Factory, Strategy"
+description: "SOLID patterns and Design Patterns for FreePascal — Repository, Service, Factory, Strategy"
 globs: ["**/*.pas"]
 alwaysApply: false
 ---
 
-# Padrões SOLID — Cursor Rules
+# SOLID Patterns — Cursor Rules
 
-Use estas regras quando criar novas classes, services ou repositories em FreePascal/Lazarus.
+Use these rules when creating new classes, services or repositories in FreePascal/Lazarus.
 
-## Princípios SOLID
+## SOLID Principles
 
 ### SRP — Single Responsibility
-- Uma classe = uma responsabilidade
-- Separar: `TCustomerValidator`, `TCustomerRepository`, `TCustomerService`
-- Não colocar lógica de negócio em forms
+- One class = one responsibility
+- Separate: `TCustomerValidator`, `TCustomerRepository`, `TCustomerService`
+- Do not put business logic in forms
 
 ### OCP — Open/Closed
-- Usar interfaces para extensão
-- Novas funcionalidades = novas classes implementando interface existente
+- Use interfaces for extension
+- New features = new classes implementing an existing interface
 
 ### LSP — Liskov Substitution
-- Qualquer implementação de `ICustomerRepository` deve funcionar de forma intercambiável
+- Any implementation of `ICustomerRepository` must work interchangeably
 
 ### ISP — Interface Segregation
-- `IReadableRepository<T>` separado de `IWritableRepository<T>`
-- Interfaces pequenas e coesas
+- `IReadableRepository<T>` separate from `IWritableRepository<T>`
+- Small, cohesive interfaces
 
 ### DIP — Dependency Inversion
-- Sempre usar **constructor injection**
-- Dependências via interfaces, nunca classes concretas
+- Always use **constructor injection**
+- Dependencies via interfaces, never concrete classes
 
-## Padrão de Criação de Repository
+## Repository Creation Pattern
 
 ```pascal
-// 1. Interface no Domain
+// 1. Interface in the Domain
 ICustomerRepository = interface
   ['{GUID}']
   function FindById(AId: Integer): TCustomer;
   procedure Save(ACustomer: TCustomer);
 end;
 
-// 2. Implementação no Infrastructure
+// 2. Implementation in the Infrastructure
 TCustomerRepository = class(TInterfacedObject, ICustomerRepository)
-  constructor Create(AConnection: TSQLConnection); // Ou outro componente SQLdb/Zeos
+  constructor Create(AConnection: TSQLConnection); // Or another SQLdb/Zeos component
 end;
 ```
 
-## Padrão de Criação de Service
+## Service Creation Pattern
 
 ```pascal
-// 1. Interface no Application
+// 1. Interface in the Application
 ICustomerService = interface
   ['{GUID}']
   procedure CreateCustomer(const AName, ACpf: string);
 end;
 
-// 2. Implementação com constructor injection
+// 2. Implementation with constructor injection
 TCustomerService = class(TInterfacedObject, ICustomerService)
   constructor Create(ARepository: ICustomerRepository);
 end;
@@ -63,9 +63,9 @@ end;
 
 ## Checklist
 
-- [ ] Interfaces definidas no Domain
-- [ ] Constructor injection para todas as dependências
-- [ ] Guard clauses no início dos métodos
-- [ ] Try/finally para objetos temporários
-- [ ] XMLDoc nos métodos públicos
-- [ ] Sem variáveis globais, sem `with`, sem catch genérico
+- [ ] Interfaces defined in the Domain
+- [ ] Constructor injection for all dependencies
+- [ ] Guard clauses at the start of methods
+- [ ] Try/finally for temporary objects
+- [ ] XMLDoc on public methods
+- [ ] No global variables, no `with`, no generic catch

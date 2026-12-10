@@ -1,56 +1,56 @@
-# Constituição — FreePascal/Lazarus Spec-Kit
+# Constitution — FreePascal/Lazarus Spec-Kit
 
-> Princípios fundamentais que governam todo o desenvolvimento neste projeto.
+> Fundamental principles that govern all development in this project.
 
-## Linguagem e Plataforma
+## Language and Platform
 
-Este projeto utiliza **FreePascal/Lazarus (Object Pascal)** com o framework visual **LCL** e acesso a dados via **SQLdb** ou **ZeosLib**. Todo o código gerado DEVE seguir as convenções nativas do **Object Pascal Style Guide** e boas práticas de código limpo LCL.
+This project uses **FreePascal/Lazarus (Object Pascal)** with the **LCL** visual framework and data access via **SQLdb** or **ZeosLib**. All generated code MUST follow the native conventions of the **Object Pascal Style Guide** and LCL clean-code best practices.
 
-## Princípios Inegociáveis
+## Non-Negotiable Principles
 
 ### 1. SOLID Always
 
-- **SRP:** Uma classe, uma responsabilidade. Separar validação, persistência e apresentação visual.
-- **OCP:** Extensão via interfaces e herança, não modificação de classes existentes.
-- **LSP:** Subtipos substituíveis sem quebrar comportamento.
-- **ISP:** Interfaces pequenas e focadas.
-- **DIP:** Depender de abstrações (interfaces), usar constructor injection.
+- **SRP:** One class, one responsibility. Separate validation, persistence and visual presentation.
+- **OCP:** Extension via interfaces and inheritance, not modification of existing classes.
+- **LSP:** Subtypes substitutable without breaking behavior.
+- **ISP:** Small, focused interfaces.
+- **DIP:** Depend on abstractions (interfaces), use constructor injection.
 
 ### 2. Clean Code Always
 
-- Métodos ≤ 20 linhas
-- Nomes auto-descritivos em PascalCase
-- Guard clauses em vez de nesting
-- Constantes nomeadas (sem números mágicos)
-- XMLDoc ou PasDoc para APIs públicas e classes base
+- Methods ≤ 20 lines
+- Self-descriptive names in PascalCase
+- Guard clauses instead of nesting
+- Named constants (no magic numbers)
+- XMLDoc or PasDoc for public APIs and base classes
 
-### 3. Arquitetura em Camadas
+### 3. Layered Architecture
 
 ```
 Presentation → Application → Domain ← Infrastructure
 ```
 
-O **Domain nunca depende** de outras camadas. A Infrastructure implementa as interfaces definidas em Domain.
+The **Domain never depends** on other layers. The Infrastructure implements the interfaces defined in the Domain.
 
-### 4. Convenções do Pascal Guide
+### 4. Pascal Guide Conventions
 
-- Prefixos obrigatórios: `T`, `I`, `E`, `F`, `A`, `L`
-- Units nomeadas como: `Projeto.Camada.Dominio.Funcionalidade.pas` (exemplo: `App.Domain.User.Entity.pas`)
-- Componentes LCL com prefixo de 3 letras: `btn`, `edt`, `lbl`, `cmb`, `qry`, `ds`, etc.
+- Mandatory prefixes: `T`, `I`, `E`, `F`, `A`, `L`
+- Units named as: `Project.Layer.Domain.Feature.pas` (example: `App.Domain.User.Entity.pas`)
+- LCL components with a 3-letter prefix: `btn`, `edt`, `lbl`, `cmb`, `qry`, `ds`, etc.
 
-### 5. Proibições Absolutas
+### 5. Absolute Prohibitions
 
 - ❌ `with` statement
-- ❌ Variáveis globais dinâmicas
-- ❌ Lógica de negócio em event handlers de forms LCL
-- ❌ Catch genérico de exceptions omitindo erros nativos
+- ❌ Dynamic global variables
+- ❌ Business logic in LCL form event handlers
+- ❌ Generic catching of exceptions that hides native errors
 - ❌ God classes ou God units
-- ❌ Ignorar gerenciamento de memória (esquecer Try/Finally)
+- ❌ Ignoring memory management (forgetting Try/Finally)
 
-## Processo de Desenvolvimento
+## Development Process
 
-1. **Especificar** — Definir requisitos e critérios de aceitação
-2. **Planejar** — Projetar interfaces e classes antes de implementar
-3. **Implementar** — Código limpo seguindo SOLID e convenções
-4. **Testar** — FPCUnit para testes unitários com foco em TDD
-5. **Revisar** — Verificar aderência às regras desta constituição
+1. **Specify** — Define requirements and acceptance criteria
+2. **Plan** — Design interfaces and classes before implementing
+3. **Implement** — Clean code following SOLID and conventions
+4. **Test** — FPCUnit for unit tests with a TDD focus
+5. **Review** — Check compliance with the rules of this constitution

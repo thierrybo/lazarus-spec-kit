@@ -1,26 +1,26 @@
 ---
-description: "Padrões de desenvolvimento com IntraWeb em FreePascal/Lazarus — controle de sessão, threads, TIWAppForm, memory management"
+description: "IntraWeb development patterns in FreePascal/Lazarus — session control, threads, TIWAppForm, memory management"
 globs: ["**/*.pas"]
 alwaysApply: false
 ---
 
 # IntraWeb Framework — Cursor Rules
 
-Use estas regras ao desenvolver ou dar manutenção em aplicações IntraWeb utilizando FreePascal e Lazarus.
+Use these rules when developing or maintaining IntraWeb applications with FreePascal and Lazarus.
 
-## Arquitetura e Sessão
+## Architecture and Session
 
-- **Sessão do Usuário:** Para dados sensíveis ou estado do usuário, SEMPRE utilize a propriedade `UserSession`. NUNCA utilize variáveis globais isoladas na unit do formulário. O IntraWeb é stateful e Multi-threaded, variáveis globais causam atropelamento de sessão.
-- **TIWAppForm:** Todo e qualquer formulário visual renderizado deve herdar de `TIWAppForm`. Não utilize `TForm` (LCL) nesses casos.
-- **Thread Safety:** Requisições simultâneas em IntraWeb correm em threads separadas. O acesso a instâncias de banco (como o TSQLConnection) deve ser protegido ou idealmente, usar um DataModule unicamente instanciado por sessão.
+- **User Session:** For sensitive data or user state, ALWAYS use the `UserSession` property. NEVER use isolated global variables in the form's unit. IntraWeb is stateful and multi-threaded; global variables cause sessions to overwrite each other.
+- **TIWAppForm:** Every rendered visual form must inherit from `TIWAppForm`. Do not use `TForm` (LCL) in these cases.
+- **Thread Safety:** Concurrent requests in IntraWeb run in separate threads. Access to database instances (such as TSQLConnection) must be protected or, ideally, use a DataModule instantiated once per session.
 
 ## Memory Management
 
-- Sempre crie formulários IntraWeb em runtime usando o construtor padrão passando `WebApplication`: `TIWForm1.Create(WebApplication);`.
-- O IntraWeb usa controles de fluxo nativos para limpeza. Não chame o `.Free` manualmente nos formulários base a menos que expressamente fora do ciclo dinâmico gerenciado.
+- Always create IntraWeb forms at runtime using the standard constructor passing `WebApplication`: `TIWForm1.Create(WebApplication);`.
+- IntraWeb uses native flow controls for cleanup. Do not call `.Free` manually on the base forms unless they are explicitly outside the managed dynamic lifecycle.
 
-## Anti-Patterns Evitados
+## Avoided Anti-Patterns
 
-- ❌ Formulários `ShowModal` baseados em LCL tradicional
-- ❌ Uso de variáveis globais que não sejam protegidas ou locais em `UserSession`
-- ❌ Criação de controles IntraWeb (`TIWEdit`, `TIWLabel`) injetados diretamente na unit LCL (não se mistura).
+- ❌ `ShowModal` forms based on traditional LCL
+- ❌ Use of global variables that are not protected or local to `UserSession`
+- ❌ Creating IntraWeb controls (`TIWEdit`, `TIWLabel`) injected directly into the LCL unit (they don't mix).

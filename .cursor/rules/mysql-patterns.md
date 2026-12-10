@@ -1,37 +1,37 @@
 ---
-description: "Padrões MySQL/MariaDB Database — conexão SQLdb/Zeos, AUTO_INCREMENT, LAST_INSERT_ID(), UPSERT, JSON, stored procedures, transactions"
+description: "MySQL/MariaDB Database patterns — SQLdb/Zeos connection, AUTO_INCREMENT, LAST_INSERT_ID(), UPSERT, JSON, stored procedures, transactions"
 globs: ["**/*.pas", "**/*.pp", "**/*.sql"]
 alwaysApply: false
 ---
 
 # MySQL / MariaDB Database — Cursor Rules
 
-Use estas regras ao desenvolver com banco de dados MySQL ou MariaDB via SQLdb ou ZeosLib no Lazarus.
+Use these rules when developing with a MySQL or MariaDB database via SQLdb or ZeosLib in Lazarus.
 
-## Conexão Obrigatória
+## Mandatory Connection
 
 ```pascal
-{ Configuração base }
-FConnection.ConnectorType := 'MySQL 8.0'; // Ou o mariadb correspondente
+{ Base configuration }
+FConnection.ConnectorType := 'MySQL 8.0'; // Or the matching mariadb one
 FConnection.HostName := 'localhost';
-FConnection.DatabaseName := 'meubanco';
+FConnection.DatabaseName := 'mydb';
 FConnection.UserName := 'root';
-FConnection.Password := 'senha';
-FConnection.CharSet := 'utf8mb4';  // NUNCA 'utf8' (só 3 bytes!)
+FConnection.Password := 'password';
+FConnection.CharSet := 'utf8mb4';  // NEVER 'utf8' (only 3 bytes!)
 FConnection.Transaction := FTransaction;
 ```
 
-## AUTO_INCREMENT e LAST_INSERT_ID()
+## AUTO_INCREMENT and LAST_INSERT_ID()
 
 ```pascal
-// ⚠️ MySQL NÃO suporta RETURNING!
-// Usar LAST_INSERT_ID() após INSERT
+// ⚠️ MySQL does NOT support RETURNING!
+// Use LAST_INSERT_ID() after INSERT
 
 LQuery.SQL.Text := 'INSERT INTO customers (name) VALUES (:name)';
 LQuery.ParamByName('name').AsString := ACustomer.Name;
 LQuery.ExecSQL;
 
-// Obter ID gerado
+// Get the generated ID
 LQuery.SQL.Text := 'SELECT LAST_INSERT_ID() AS new_id';
 LQuery.Open;
 ACustomer.Id := LQuery.FieldByName('new_id').AsInteger;
@@ -48,23 +48,23 @@ LQuery.SQL.Text :=
 LQuery.ExecSQL;
 ```
 
-## JSON Nativo (MySQL 5.7+)
+## Native JSON (MySQL 5.7+)
 
 ```pascal
-{ Gravar JSON }
+{ Write JSON }
 LQuery.ParamByName('settings').AsString := '{"theme":"dark"}';
 
-{ Ler campo JSON — operador ->> }
+{ Read a JSON field — ->> operator }
 LQuery.SQL.Text := 'SELECT settings->>''$.theme'' FROM ... WHERE id = :id';
 ```
 
-## Stored Procedures e Functions
+## Stored Procedures and Functions
 
-| Tipo | Chamada |
+| Type | Call |
 |------|---------|
-| **Procedure** | `CALL sp_nome(:param)` + `ExecSQL` |
-| **Function escalar** | `SELECT fn_nome(:param)` + `Open` |
-| **Procedure com result set** | `CALL sp_nome(:param)` + `Open` |
+| **Procedure** | `CALL sp_name(:param)` + `ExecSQL` |
+| **Scalar function** | `SELECT fn_name(:param)` + `Open` |
+| **Procedure with result set** | `CALL sp_name(:param)` + `Open` |
 
 ## Transactions
 
@@ -80,46 +80,46 @@ except
 end;
 ```
 
-## Tratamento de Erros MySQL
+## MySQL Error Handling
 
 ```pascal
 except
   on E: EDatabaseError do
   begin
-    raise EConflictException.Create('Falha de DB: ' + E.Message);
+    raise EConflictException.Create('DB failure: ' + E.Message);
   end;
 end;
 ```
 
-## Cuidados Importantes
+## Important Caveats
 
-| Tópico | Regra |
+| Topic | Rule |
 |--------|-------|
-| **Charset** | `utf8mb4` SEMPRE (nunca `utf8` — só 3 bytes no MySQL!) |
-| **Engine** | `InnoDB` SEMPRE (nunca MyISAM em novos projetos) |
-| **RETURNING** | ❌ NÃO existe no MySQL — usar `LAST_INSERT_ID()` |
-| **COLLATE** | `utf8mb4_unicode_ci` para comparação case-insensitive correta |
-| **Boolean** | `TINYINT(1)` — convenção MySQL, mapear como `AsBoolean` |
-| **Timestamps** | `ON UPDATE CURRENT_TIMESTAMP` para auto-update |
+| **Charset** | `utf8mb4` ALWAYS (never `utf8` — only 3 bytes in MySQL!) |
+| **Engine** | `InnoDB` ALWAYS (never MyISAM in new projects) |
+| **RETURNING** | ❌ Does NOT exist in MySQL — use `LAST_INSERT_ID()` |
+| **COLLATE** | `utf8mb4_unicode_ci` for correct case-insensitive comparison |
+| **Boolean** | `TINYINT(1)` — MySQL convention, map as `AsBoolean` |
+| **Timestamps** | `ON UPDATE CURRENT_TIMESTAMP` for auto-update |
 
-## Metadata — Verificar Existência
+## Metadata — Checking Existence
 
 ```sql
--- Tabela existe?
+-- Does the table exist?
 SELECT COUNT(*) FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_name = 'customers';
 
--- Coluna existe?
+-- Does the column exist?
 SELECT COUNT(*) FROM information_schema.columns
 WHERE table_schema = DATABASE() AND table_name = 'customers' AND column_name = 'email';
 ```
 
-## Proibições em MySQL
+## Prohibitions in MySQL
 
-- ❌ Concatenar SQL — usar parâmetros
-- ❌ `utf8` como charset — usar `utf8mb4`
-- ❌ `RETURNING` (não existe) — usar `LAST_INSERT_ID()`
-- ❌ `MyISAM` para novas tabelas — usar `InnoDB`
-- ❌ `SELECT *` sem `LIMIT` — paginar com `LIMIT/OFFSET`
-- ❌ N+1 queries — usar JOIN/subquery
-- ❌ `RDB$` para metadata — usar `information_schema`
+- ❌ Concatenating SQL — use parameters
+- ❌ `utf8` as charset — use `utf8mb4`
+- ❌ `RETURNING` (does not exist) — use `LAST_INSERT_ID()`
+- ❌ `MyISAM` for new tables — use `InnoDB`
+- ❌ `SELECT *` without `LIMIT` — paginate with `LIMIT/OFFSET`
+- ❌ N+1 queries — use JOIN/subquery
+- ❌ `RDB$` for metadata — use `information_schema`

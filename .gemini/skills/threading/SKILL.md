@@ -1,56 +1,56 @@
 ---
 name: "Threading & Multi-Threading"
-description: "Padrões de threading em FreePascal/Lazarus — TThread, Synchronize, Queue, TCriticalSection, TEvent, thread-safety, Producer-Consumer e cancelamento"
+description: "Threading patterns in FreePascal/Lazarus — TThread, Synchronize, Queue, TCriticalSection, TEvent, thread-safety, Producer-Consumer and cancellation"
 ---
 
 # Threading & Multi-Threading — Skill
 
-Use esta skill ao trabalhar com threads e tarefas assíncronas em projetos FreePascal/Lazarus.
+Use this skill when working with threads and asynchronous tasks in FreePascal/Lazarus projects.
 
-## Quando Usar
+## When to Use
 
-- Ao executar operações demoradas sem bloquear a UI (LCL)
-- Ao criar servidores/workers que processam requisições concorrentes
-- Ao sincronizar acesso a recursos compartilhados
-- Ao implementar cancelamento gracioso de threads
+- When running long operations without blocking the UI (LCL)
+- When creating servers/workers that process concurrent requests
+- When synchronizing access to shared resources
+- When implementing graceful thread cancellation
 
-## Regra de Ouro do Threading no Lazarus
+## Golden Rule of Threading in Lazarus
 
-> **NUNCA acesse componentes visuais (LCL) diretamente de uma thread secundária.**
-> Use `TThread.Synchronize` ou `TThread.Queue` para atualizar a UI.
+> **NEVER access visual components (LCL) directly from a secondary thread.**
+> Use `TThread.Synchronize` or `TThread.Queue` to update the UI.
 
-## Incompatibilidades FPC vs Delphi
+## FPC vs Delphi Incompatibilities
 
-> **IMPORTANTE:** As seguintes primitivas do Delphi **NÃO existem** no FreePascal:
+> **IMPORTANT:** The following Delphi primitives do **NOT exist** in FreePascal:
 > - `TTask`, `TTask.Run` (PPL)
 > - `TParallel.For` (PPL)
 > - `IFuture<T>`, `TFuture<T>` (PPL)
-> - `TInterlocked` (classe estática)
-> - `TMonitor` (lock nativo de objeto)
-> - `TThreadedQueue<T>` (fila genérica thread-safe)
-> - `TThread.CreateAnonymousThread` (anonymous methods em threads)
+> - `TInterlocked` (static class)
+> - `TMonitor` (native object lock)
+> - `TThreadedQueue<T>` (thread-safe generic queue)
+> - `TThread.CreateAnonymousThread` (anonymous methods in threads)
 > - `TThread.Current.CheckTerminated`
 > - `TThread.NameThreadForDebugging`
 >
-> Use exclusivamente `TThread`, `TCriticalSection`, `TEvent`, `TThreadList`,
-> `TMultiReadExclusiveWriteSynchronizer` e funções atômicas nativas
+> Use only `TThread`, `TCriticalSection`, `TEvent`, `TThreadList`,
+> `TMultiReadExclusiveWriteSynchronizer` and native atomic functions
 > (`InterlockedIncrement`, `InterlockedDecrement`, `InterlockedExchange`).
 
-## Abordagens Disponíveis no FPC
+## Approaches Available in FPC
 
-| Abordagem | Quando Usar | Complexidade |
+| Approach | When to Use | Complexity |
 |-----------|-------------|--------------|
-| `TThread` (herança) | Controle total, workers permanentes | Média |
-| `TThread.Synchronize` | Atualizar UI (bloqueante) | Baixa |
-| `TThread.Queue` | Atualizar UI (não-bloqueante, PREFERIR) | Baixa |
-| `TCriticalSection` | Seção de exclusão mútua (Enter/Leave) | Baixa |
-| `TThreadList` | Lista thread-safe com LockList/UnlockList | Baixa |
-| `TEvent` | Sinalização entre threads (WaitFor/SetEvent) | Média |
-| `TMultiReadExclusiveWriteSynchronizer` | Cache: muitas leituras, poucas escritas | Média |
+| `TThread` (inheritance) | Full control, long-running workers | Medium |
+| `TThread.Synchronize` | Update the UI (blocking) | Low |
+| `TThread.Queue` | Update the UI (non-blocking, PREFER) | Low |
+| `TCriticalSection` | Mutual exclusion section (Enter/Leave) | Low |
+| `TThreadList` | Thread-safe list with LockList/UnlockList | Low |
+| `TEvent` | Signaling between threads (WaitFor/SetEvent) | Medium |
+| `TMultiReadExclusiveWriteSynchronizer` | Cache: many reads, few writes | Medium |
 
-## TThread — Padrão Principal no FPC
+## TThread — Main Pattern in FPC
 
-### Thread com Herança (Recomendado para Workers)
+### Thread with Inheritance (Recommended for Workers)
 
 ```pascal
 uses
@@ -58,8 +58,8 @@ uses
 
 type
   /// <summary>
-  ///   Worker thread para processamento em background.
-  ///   Demonstra herança de TThread com cancelamento via Terminated.
+  ///   Worker thread for background processing.
+  ///   Demonstrates TThread inheritance with cancellation via Terminated.
   /// </summary>
   TDataProcessorThread = class(TThread)
   private
@@ -76,8 +76,8 @@ type
 
 constructor TDataProcessorThread.Create;
 begin
-  inherited Create(True);   // Criar suspensa
-  FreeOnTerminate := True;  // Auto-libera ao terminar
+  inherited Create(True);   // Create suspended
+  FreeOnTerminate := True;  // Auto-frees when it finishes
 end;
 
 procedure TDataProcessorThread.Execute;
@@ -88,15 +88,15 @@ begin
   try
     for I := 0 to FProgressTotal - 1 do
     begin
-      { Verificar cancelamento em cada iteração }
+      { Check for cancellation on each iteration }
       if Terminated then
         Exit;
 
-      { Processar item }
+      { Process item }
       ProcessItem(I);
       FProgressCurrent := I + 1;
 
-      { Atualizar UI via Queue (não-bloqueante) }
+      { Update the UI via Queue (non-blocking) }
       Queue(@DoUpdateProgress);
     end;
   except
@@ -110,18 +110,18 @@ end;
 
 procedure TDataProcessorThread.DoUpdateProgress;
 begin
-  // Acessa LCL de forma segura aqui (roda na main thread)
+  // Accesses the LCL safely here (runs in the main thread)
   frmMain.pbrProgress.Max := FProgressTotal;
   frmMain.pbrProgress.Position := FProgressCurrent;
 end;
 
 procedure TDataProcessorThread.DoShowError;
 begin
-  ShowMessage('Erro: ' + FErrorMsg);
+  ShowMessage('Error: ' + FErrorMsg);
 end;
 ```
 
-### Uso da Thread Dedicada
+### Using the Dedicated Thread
 
 ```pascal
 procedure TfrmMain.btnProcessClick(Sender: TObject);
@@ -134,7 +134,7 @@ end;
 
 procedure TfrmMain.btnCancelClick(Sender: TObject);
 begin
-  { Solicitar cancelamento gracioso }
+  { Request graceful cancellation }
   if Assigned(FCurrentThread) then
     FCurrentThread.Terminate;
 end;
@@ -142,24 +142,24 @@ end;
 
 ## Synchronize vs Queue
 
-| Método | Comportamento | Quando Usar |
+| Method | Behavior | When to Use |
 |--------|--------------|-------------|
-| `TThread.Synchronize` | **Bloqueante** — espera a main thread processar | Quando precisa do resultado da UI |
-| `TThread.Queue` | **Não-bloqueante** — enfileira e continua | Progresso, logs, atualizações visuais |
+| `TThread.Synchronize` | **Blocking** — waits for the main thread to process it | When you need the result from the UI |
+| `TThread.Queue` | **Non-blocking** — queues it and continues | Progress, logs, visual updates |
 
 ```pascal
-{ Synchronize: BLOQUEIA a thread até a main thread processar }
+{ Synchronize: BLOCKS the thread until the main thread processes it }
 Synchronize(@DoUpdateUI);
-// A thread só continua AQUI depois que a main thread executou
+// The thread only continues HERE after the main thread has run it
 
-{ Queue: NÃO BLOQUEIA — enfileira e continua imediatamente }
+{ Queue: does NOT BLOCK — queues it and continues immediately }
 Queue(@DoUpdateUI);
-// A thread continua IMEDIATAMENTE sem esperar
+// The thread continues IMMEDIATELY without waiting
 ```
 
-> **Recomendação:** Prefira `Queue` sempre que possível. Use `Synchronize` apenas quando precisar de um resultado da UI de volta na thread.
+> **Recommendation:** Prefer `Queue` whenever possible. Use `Synchronize` only when you need a result from the UI back in the thread.
 
-## Thread-Safety — Proteção de Recursos
+## Thread-Safety — Protecting Resources
 
 ### TCriticalSection (unit `syncobjs`)
 
@@ -198,7 +198,7 @@ begin
   try
     Inc(FCount);
   finally
-    FLock.Leave;  // SEMPRE no finally!
+    FLock.Leave;  // ALWAYS in the finally!
   end;
 end;
 
@@ -213,29 +213,29 @@ begin
 end;
 ```
 
-### Operações Atômicas Nativas do FPC
+### Native FPC Atomic Operations
 
 ```pascal
-{ InterlockedIncrement — operação atômica nativa }
+{ InterlockedIncrement — native atomic operation }
 InterlockedIncrement(FProcessedCount);
 InterlockedDecrement(FPendingCount);
 
-{ InterlockedExchange — troca atômica }
+{ InterlockedExchange — atomic swap }
 InterlockedExchange(FOldValue, LNewValue);
 
 { InterlockedCompareExchange — compare-and-swap }
 InterlockedCompareExchange(FTarget, LNewVal, LExpectedVal);
 ```
 
-> **Nota:** No FPC são funções livres (`InterlockedIncrement`), não métodos de classe (`TInterlocked.Increment`) como no Delphi.
+> **Note:** In FPC these are free functions (`InterlockedIncrement`), not class methods (`TInterlocked.Increment`) as in Delphi.
 
-### TThreadList (Lista Thread-Safe)
+### TThreadList (Thread-Safe List)
 
 ```pascal
 var
   FSharedList: TThreadList;
 
-{ Thread A: adicionar }
+{ Thread A: add }
 LList := FSharedList.LockList;
 try
   LList.Add(LItem);
@@ -243,7 +243,7 @@ finally
   FSharedList.UnlockList;
 end;
 
-{ Thread B: ler }
+{ Thread B: read }
 LList := FSharedList.LockList;
 try
   for I := 0 to LList.Count - 1 do
@@ -272,7 +272,7 @@ function TThreadSafeCache.TryGet(const AKey: string; out AValue: string): Boolea
 var
   LIdx: Integer;
 begin
-  FLock.BeginRead;  // Múltiplas threads podem ler simultaneamente
+  FLock.BeginRead;  // Multiple threads can read simultaneously
   try
     LIdx := FData.IndexOfName(AKey);
     Result := LIdx >= 0;
@@ -285,7 +285,7 @@ end;
 
 procedure TThreadSafeCache.Put(const AKey, AValue: string);
 begin
-  FLock.BeginWrite;  // Apenas uma thread pode escrever por vez
+  FLock.BeginWrite;  // Only one thread can write at a time
   try
     FData.Values[AKey] := AValue;
   finally
@@ -294,7 +294,7 @@ begin
 end;
 ```
 
-## Eventos e Sinalização
+## Events and Signaling
 
 ### TEvent
 
@@ -305,30 +305,30 @@ uses
 var
   FStopEvent: TEvent;
 
-{ Criar }
+{ Create }
 FStopEvent := TEvent.Create(nil, True, False, ''); // Manual reset, initially unsignaled
 
-{ Thread: esperar sinal }
+{ Thread: wait for the signal }
 procedure TWorkerThread.Execute;
 begin
   while not Terminated do
   begin
-    { Esperar até 500ms por sinal de parada }
+    { Wait up to 500ms for a stop signal }
     if FStopEvent.WaitFor(500) = wrSignaled then
       Break;
 
-    { Fazer trabalho }
+    { Do the work }
     DoWork;
   end;
 end;
 
-{ Main thread: sinalizar parada }
+{ Main thread: signal stop }
 FStopEvent.SetEvent;
 ```
 
-## Padrão Producer-Consumer (sem TThreadedQueue)
+## Producer-Consumer Pattern (without TThreadedQueue)
 
-No FPC não existe `TThreadedQueue<T>`. Implementamos com `TThreadList` + `TEvent`:
+FPC has no `TThreadedQueue<T>`. We implement it with `TThreadList` + `TEvent`:
 
 ```pascal
 type
@@ -367,7 +367,7 @@ begin
   finally
     FList.UnlockList;
   end;
-  FNewItemEvent.SetEvent; // Sinalizar que há item disponível
+  FNewItemEvent.SetEvent; // Signal that an item is available
 end;
 
 function TSimpleWorkQueue.Pop(ATimeoutMs: Cardinal): Pointer;
@@ -391,13 +391,13 @@ begin
 end;
 ```
 
-## Padrão: Background Worker com Callback
+## Pattern: Background Worker with Callback
 
 ```pascal
 type
   /// <summary>
-  ///   Background worker genérico que executa trabalho pesado
-  ///   e notifica a main thread via métodos sincronizados.
+  ///   Generic background worker that runs heavy work
+  ///   and notifies the main thread via synchronized methods.
   /// </summary>
   TBackgroundWorkerThread = class(TThread)
   private
@@ -446,7 +446,7 @@ begin
 end;
 ```
 
-### Padrão: Timer Thread (Execução Periódica)
+### Pattern: Timer Thread (Periodic Execution)
 
 ```pascal
 type
@@ -484,40 +484,40 @@ begin
 end;
 ```
 
-## Anti-Patterns a Evitar
+## Anti-Patterns to Avoid
 
 ```pascal
-// ❌ NUNCA acessar UI diretamente de thread secundária
+// ❌ NEVER access the UI directly from a secondary thread
 procedure TMyThread.Execute;
 begin
-  lblStatus.Caption := 'Processando...';  // CRASH ou comportamento imprevisível!
+  lblStatus.Caption := 'Processing...';  // CRASH or unpredictable behavior!
 end;
 
-// ✅ SEMPRE usar Synchronize/Queue para UI
+// ✅ ALWAYS use Synchronize/Queue for the UI
 procedure TMyThread.Execute;
 begin
-  Queue(@DoUpdateLabel);  // Seguro!
+  Queue(@DoUpdateLabel);  // Safe!
 end;
 
-// ❌ NUNCA criar thread com FreeOnTerminate=True e manter referência
+// ❌ NEVER create a thread with FreeOnTerminate=True and keep a reference
 FMyThread := TMyThread.Create(True);
 FMyThread.FreeOnTerminate := True;
 FMyThread.Start;
-FMyThread.WaitFor;  // CRASH! O objeto pode já ter sido liberado!
+FMyThread.WaitFor;  // CRASH! The object may already have been freed!
 
-// ✅ Se precisa de WaitFor, NÃO use FreeOnTerminate
+// ✅ If you need WaitFor, do NOT use FreeOnTerminate
 FMyThread := TMyThread.Create(True);
 FMyThread.FreeOnTerminate := False;
 FMyThread.Start;
 FMyThread.WaitFor;
 FMyThread.Free;
 
-// ❌ NUNCA acessar variáveis compartilhadas sem proteção
+// ❌ NEVER access shared variables without protection
 Inc(FSharedCounter);  // Race condition!
 
-// ✅ SEMPRE proteger acesso compartilhado
-InterlockedIncrement(FSharedCounter);  // Atômico!
-// ou
+// ✅ ALWAYS protect shared access
+InterlockedIncrement(FSharedCounter);  // Atomic!
+// or
 FLock.Enter;
 try
   Inc(FSharedCounter);
@@ -525,26 +525,26 @@ finally
   FLock.Leave;
 end;
 
-// ❌ NUNCA usar Sleep() na main thread
-Sleep(5000);  // Congela a UI por 5 segundos!
+// ❌ NEVER use Sleep() in the main thread
+Sleep(5000);  // Freezes the UI for 5 seconds!
 
-// ❌ NUNCA usar TTask.Run, TParallel.For ou IFuture no FPC
-// Essas primitivas NÃO EXISTEM no FreePascal!
+// ❌ NEVER use TTask.Run, TParallel.For or IFuture in FPC
+// These primitives DO NOT EXIST in FreePascal!
 
-// ✅ Mover trabalho pesado para TThread
+// ✅ Move heavy work to a TThread
 LThread := TMyWorkerThread.Create;
 LThread.Start;
 ```
 
-## Checklist de Threading
+## Threading Checklist
 
-- [ ] Operações pesadas estão em threads secundárias (não na main thread)?
-- [ ] Toda atualização de UI usa `Synchronize` ou `Queue`?
-- [ ] Variáveis compartilhadas protegidas com locks (`TCriticalSection` ou `InterlockedIncrement`)?
-- [ ] `FreeOnTerminate` configurado corretamente (True para fire-and-forget, False se precisa WaitFor)?
-- [ ] Threads verificam `Terminated` em loops para cancelamento gracioso?
-- [ ] Exceções tratadas dentro das threads (não propagam silenciosamente)?
-- [ ] `TCriticalSection.Leave` sempre no `finally`?
-- [ ] Sem `Sleep()` na main thread?
-- [ ] Sem deadlocks (locks aninhados na mesma ordem)?
-- [ ] Sem uso de primitivas PPL do Delphi (`TTask`, `TParallel`, `TInterlocked`, `TMonitor`)?
+- [ ] Are heavy operations in secondary threads (not in the main thread)?
+- [ ] Does every UI update use `Synchronize` or `Queue`?
+- [ ] Are shared variables protected with locks (`TCriticalSection` or `InterlockedIncrement`)?
+- [ ] Is `FreeOnTerminate` set correctly (True for fire-and-forget, False if you need WaitFor)?
+- [ ] Do threads check `Terminated` in loops for graceful cancellation?
+- [ ] Are exceptions handled inside the threads (not propagating silently)?
+- [ ] Is `TCriticalSection.Leave` always in the `finally`?
+- [ ] No `Sleep()` in the main thread?
+- [ ] No deadlocks (nested locks acquired in the same order)?
+- [ ] No use of Delphi PPL primitives (`TTask`, `TParallel`, `TInterlocked`, `TMonitor`)?

@@ -1,108 +1,108 @@
 ---
 name: "Delphi IntraWeb to Lazarus Migration"
-description: "Migracao Delphi IntraWeb -> Lazarus IntraWeb com equivalencia funcional, sem refatorar regra de negocio. Inclui conversao FireDAC->Zeos, DFM->LFM, ajuste de units Delphi para FPC e fluxo com checkpoint (RETOMAR/STATUS/PAUSAR)."
+description: "Delphi IntraWeb -> Lazarus IntraWeb migration with functional equivalence, without refactoring business rules. Includes FireDAC->Zeos conversion, DFM->LFM, adjusting Delphi units for FPC and a checkpoint workflow (RESUME/STATUS/PAUSE)."
 ---
 
 # Delphi IntraWeb to Lazarus Migration - Skill
 
-Use esta skill quando o usuario pedir migracao Delphi -> Lazarus, port IntraWeb, conversao de projeto, ou continuidade de migracao interrompida.
+Use this skill when the user asks for a Delphi -> Lazarus migration, an IntraWeb port, a project conversion, or to continue an interrupted migration.
 
 ## Activation Triggers
 
-Ative esta skill quando houver termos como:
-- migrar Delphi para Lazarus
-- IntraWeb para Lazarus
-- FireDAC para Zeos
-- DFM para LFM
-- System.* para Lazarus/FPC
-- RETOMAR (em contexto de migracao)
+Activate this skill when there are terms such as:
+- migrate Delphi to Lazarus
+- IntraWeb to Lazarus
+- FireDAC to Zeos
+- DFM to LFM
+- System.* to Lazarus/FPC
+- RESUME (in a migration context)
 
 ## Non-Negotiable Rules
 
-1. Nao refatorar logica de negocio.
-2. Nao corrigir SQL, nomes de colunas ou tabelas.
-3. Nao alterar comportamento funcional.
-4. Nao criar arquivo .ini para conexao de banco.
-5. Manter compatibilidade de runtime HTTP.SYS.
-6. Atualizar migration_log.md a cada arquivo concluido.
-7. Nunca pular etapa sem registrar no log.
+1. Do not refactor business logic.
+2. Do not fix SQL, column or table names.
+3. Do not change functional behavior.
+4. Do not create an .ini file for the database connection.
+5. Keep HTTP.SYS runtime compatibility.
+6. Update migration_log.md after each completed file.
+7. Never skip a step without recording it in the log.
 
 ## Output Contract
 
-Sempre entregar:
-- lista de arquivos migrados no ciclo atual
-- resumo objetivo do que foi convertido
-- riscos pendentes (se houver)
-- proximo passo claro
-- status atualizado em migration_log.md
+Always deliver:
+- list of files migrated in the current cycle
+- objective summary of what was converted
+- pending risks (if any)
+- clear next step
+- updated status in migration_log.md
 
 ## Checkpoint Workflow
 
-Arquivo obrigatorio: migration_log.md na raiz do projeto.
+Mandatory file: migration_log.md at the project root.
 
-Comandos de controle:
-- RETOMAR: ler migration_log.md, localizar ultimo item concluido e continuar do proximo pendente.
-- STATUS: exibir progresso por etapa, concluido/em andamento/pendente.
-- PAUSAR: salvar estado atual e encerrar com seguranca.
+Control commands:
+- RESUME: read migration_log.md, find the last completed item and continue from the next pending one.
+- STATUS: show progress per step, done/in progress/pending.
+- PAUSE: save the current state and stop safely.
 
-Estrutura minima recomendada para o log:
-- contexto do projeto
-- etapa atual
-- ultimo arquivo concluido
-- lista pendente ordenada
-- bloqueios
-- proxima acao
+Recommended minimum structure for the log:
+- project context
+- current step
+- last completed file
+- ordered pending list
+- blockers
+- next action
 
 ## Migration Order
 
-### Etapa 1 - Base do Projeto
-- criar backup/, lib/, temp/, src/
-- criar NomeProjeto.lpi
-- criar NomeProjeto.lpr
-- criar NomeProjeto.lres (vazio)
-- inicializar migration_log.md
+### Step 1 - Project Base
+- create backup/, lib/, temp/, src/
+- create ProjectName.lpi
+- create ProjectName.lpr
+- create ProjectName.lres (empty)
+- initialize migration_log.md
 
-### Etapa 2 - Nucleo IntraWeb
-Migrar nesta ordem:
+### Step 2 - IntraWeb Core
+Migrate in this order:
 1. servercontroller.pas/.lfm
 2. usersessionunit.pas/.lfm
-3. udm.pas/.lfm (converter FireDAC -> Zeos)
-4. uBase.pas/.lfm (se existir)
+3. udm.pas/.lfm (convert FireDAC -> Zeos)
+4. uBase.pas/.lfm (if it exists)
 
-### Etapa 3 - Restante da Aplicacao
-Migrar formularios principais, depois secundarios, depois units auxiliares.
+### Step 3 - Rest of the Application
+Migrate main forms first, then secondary forms, then helper units.
 
-### Etapa 4 - Fechamento
-- compilacao de teste
-- verificacao de DLLs em lib/
-- smoke test das funcionalidades criticas
+### Step 4 - Wrap-up
+- test build
+- check DLLs in lib/
+- smoke test of critical features
 
 ## Mandatory Conversions
 
-### Arquivos
+### Files
 - .dpr -> .lpr
 - .dproj -> .lpi
 - .dfm -> .lfm
 - .pas -> .pas
 
-### Banco de Dados
+### Database
 - TFDConnection -> TZConnection (unit ZConnection)
 - TFDQuery -> TZQuery (unit ZDataset)
 - TFDStoredProc -> TZStoredProc (unit ZDataset)
 - TFDTable -> TZTable (unit ZDataset)
 
-### Units Delphi para Lazarus/FPC
+### Delphi Units to Lazarus/FPC
 - System.SysUtils -> SysUtils
 - System.Classes -> Classes
 - System.JSON -> JsonDataObjects
 - REST.Client/TRESTClient -> RESTRequest4D
 - FireDAC.* -> ZConnection, ZDataset
-- VCL.* -> LCL.* (ou remover quando nao aplicavel)
+- VCL.* -> LCL.* (or remove when not applicable)
 - System.Generics.Collections -> Generics.Collections
 
 ## Required Directives in Every .pas
 
-Adicionar apos "unit NomeUnit;":
+Add after "unit UnitName;":
 
 ```pascal
 {$mode delphiunicode}
@@ -112,7 +112,7 @@ Adicionar apos "unit NomeUnit;":
 ## .lpr Baseline Template
 
 ```pascal
-program NomeProjeto;
+program ProjectName;
 
 {$mode delphiunicode}
 {$codepage utf8}
@@ -149,7 +149,7 @@ end.
 
 ## DB Connection Rule (No .ini)
 
-Configurar conexao no fluxo de login/autenticacao, nao no startup do DataModule.
+Configure the connection in the login/authentication flow, not at DataModule startup.
 
 ```pascal
 procedure TDM.ConfigurarConexao(AServer, ADatabase, AUser, APass: string);
@@ -166,19 +166,19 @@ end;
 
 ## Fast Troubleshooting
 
-- Unit not found: revisar OtherUnitFiles no .lpi.
-- Invalid compiler mode: confirmar diretivas mode/codepage.
-- FireDAC symbol not found: revisar substituicao para Zeos e uses.
-- RESTRequest4D/JsonDataObjects ausente: revisar paths de bibliotecas externas.
-- erro em .lfm: abrir no Lazarus e salvar novamente.
-- executavel nao inicia: conferir DLLs em lib/.
+- Unit not found: check OtherUnitFiles in the .lpi.
+- Invalid compiler mode: confirm the mode/codepage directives.
+- FireDAC symbol not found: check the replacement with Zeos and the uses.
+- RESTRequest4D/JsonDataObjects missing: check the external library paths.
+- error in .lfm: open it in Lazarus and save it again.
+- executable does not start: check the DLLs in lib/.
 
 ## Quality Gate Before Marking Done
 
-Antes de concluir um lote de migracao, validar:
-- compilacao sem erros de unidade faltante
-- forms carregam sem erro de recurso
-- fluxo de login e conexao funcionando
-- migration_log.md atualizado
+Before completing a migration batch, validate:
+- build with no missing-unit errors
+- forms load without resource errors
+- login and connection flow working
+- migration_log.md updated
 
-Se algum gate falhar, nao avancar para proxima etapa sem registrar no log.
+If any gate fails, do not move on to the next step without recording it in the log.

@@ -1,48 +1,49 @@
 ---
-name: FreePascal/Lazarus Test-Driven Development (TDD) e FPCUnit
-description: Diretrizes de como a IA deve agir e codificar quando o usuário pedir TDD, testes unitários, FPCUnit ou fakes/mocks usando Interfaces em FreePascal/Lazarus.
+name: FreePascal/Lazarus Test-Driven Development (TDD) and FPCUnit
+description: Guidelines for how the AI must act and code when the user asks for TDD, unit tests, FPCUnit or fakes/mocks using Interfaces in FreePascal/Lazarus.
 ---
 
-# Test-Driven Development (TDD) em FreePascal/Lazarus com FPCUnit
+# Test-Driven Development (TDD) in FreePascal/Lazarus with FPCUnit
 
-Esta skill orienta as expectativas comportamentais para desenvolvimento guiado por testes (TDD) usando o ecossistema moderno FreePascal/Lazarus.
+This skill sets the behavioral expectations for test-driven development (TDD) using the modern FreePascal/Lazarus ecosystem.
 
-Quando operando sob o escopo de TDD, a IA DEVE SEMPRE priorizar o ciclo **Red-Green-Refactor**. Se o usuário solicitar TDD, NÃO escreva a implementação do negócio antes de escrever o teste que irá falhar.
+When operating under a TDD scope, the AI MUST ALWAYS prioritize the **Red-Green-Refactor** cycle. If the user asks for TDD, do NOT write the business implementation before writing the test that will fail.
 
-## O Ciclo Red-Green-Refactor (Regras de Interação)
+## The Red-Green-Refactor Cycle (Interaction Rules)
 
-1. **Red (Teste Falho):** Comece declarando o esqueleto da classe/interface alvo na `interface` section apenas para compilar. Então, escreva imediatamente um Test Case FPCUnit completo chamando o comportamento inexistente ou asserindo um resultado esperado. O teste falhará logicamente.
-2. **Green (Código Mínimo):** Escreva a implementação real mínima e bruta, suficiente para fazer o `Assert` do teste passar.
-3. **Refactor (Limpeza):** Aprimore o código (Clean Code, remoção de duplicação, otimizações) garantindo que o teste não quebre.
+1. **Red (Failing Test):** Start by declaring the skeleton of the target class/interface in the `interface` section just so it compiles. Then immediately write a complete FPCUnit Test Case calling the non-existent behavior or asserting an expected result. The test will logically fail.
+2. **Green (Minimal Code):** Write the minimal, raw real implementation, just enough to make the test's `Assert` pass.
+3. **Refactor (Cleanup):** Improve the code (Clean Code, removing duplication, optimizations) while making sure the test does not break.
 
 ## FPCUnit Best Practices
 
-### Estrutura do Teste
-- **Classe de Teste:** O test case deve ser anotado com `[TestFixture]`.
-- **Setup e TearDown:** Use `[Setup]` para instanciar as Classes e Fakes. Use `[TearDown]` para limpar instâncias que não usem ARC (Interfaces).
-- **Sem Memory Leaks nos Testes:** O `[TearDown]` e a injeção via Interface (ARC) são mandatórios para manter a suite estanque.
+### Test Structure
+- **Test Class:** The test case inherits from `TTestCase` (unit `fpcunit`) and is registered with `RegisterTest` (unit `testregistry`). FPCUnit does not use attributes such as `[TestFixture]`.
+- **Test Methods:** Tests are parameterless methods declared in the `published` section.
+- **SetUp and TearDown:** Override `SetUp` to instantiate the Classes and Fakes. Override `TearDown` to clean up instances that do not use ARC (Interfaces).
+- **No Memory Leaks in Tests:** `TearDown` and Interface injection (ARC) are mandatory to keep the suite watertight.
 
-### Nomenclatura dos Métodos de Teste
-Abrace convenções de contexto como **Action_Condition_ExpectedResult**:
+### Test Method Naming
+Embrace context conventions such as **Action_Condition_ExpectedResult**:
 ```pascal
-[Test]
-procedure ComputeDiscount_LoyalCustomer_ReturnsTenPercent;
+published
+  procedure ComputeDiscount_LoyalCustomer_ReturnsTenPercent;
 ```
 
-### Asserções Modernas
-Substitua validações manuais booleanas (`Assert.IsTrue(A = B)`) por `Assert` fluentes e específicos:
-- `Assert.AreEqual(100.0, FInvoice.Total)`
-- `Assert.IsNotNull(FCustomer)`
-- `Assert.WillRaise(procedure begin FSut.DoInvalid; end, EBusinessRuleException)`
-- `Assert.Contains('Error', LMessage)`
+### Specific Assertions
+Replace manual boolean checks (`AssertTrue(A = B)`) with specific FPCUnit assertions:
+- `AssertEquals(100.0, FInvoice.Total, 0.001)`
+- `AssertNotNull(FCustomer)`
+- `AssertException(EBusinessRuleException, @DoInvalidCall)` — `DoInvalidCall` is a method of the test class (FPC 3.2 has no anonymous methods)
+- `AssertTrue(Pos('Error', LMessage) > 0)`
 
-### Injeção de Dependências e Mocks (Test Doubles)
-Para isolar a classe sob teste (SUT - System Under Test) da infraestrutura (Banco de Dados, APIs, View), aplique **Strict Dependency Inversion (DIP)** injetando `Interfaces` no SUT via construtor.
+### Dependency Injection and Mocks (Test Doubles)
+To isolate the class under test (SUT - System Under Test) from the infrastructure (Database, APIs, View), apply **Strict Dependency Inversion (DIP)** by injecting `Interfaces` into the SUT via the constructor.
 
-Como o FreePascal/Lazarus não tem built-in Mocking Framework no RTL, escreva Classes "Fake/Mock" locais implementando a Interface para simular a dependência dentro da sessão de `implementation` do teste.
+Since FreePascal/Lazarus has no built-in Mocking Framework in the RTL, write local "Fake/Mock" Classes implementing the Interface to simulate the dependency inside the test's `implementation` section.
 
 ```pascal
-// Cria-se o Fake apenas no arquivo de teste
+// The Fake is created only in the test file
 TFakeEmailService = class(TInterfacedObject, IEmailService)
 public
   SentCount: Integer;
@@ -50,9 +51,9 @@ public
 end;
 ```
 
-## AntiPatterns que a IA deve Evitar
+## AntiPatterns the AI Must Avoid
 
-1. ❌ Acoplamento direto ao banco de dados (`TSQLQuery`) na classe testada. Sempre abstrair o acesso a banco num `IRepository` e criar um `TFakeRepository` para o FPCUnit.
-2. ❌ Testar UI. Restrinja o escopo do FPCUnit à Camada de Domínio e Application Services.
-3. ❌ Escrever a classe inteira junto com os testes. O usuário deve ser acompanhado passo-a-passo no TDD. Caso a IA seja obrigada a fornecer tudo, envie os Testes primeiro no output.
-4. ❌ Engolir Exceções (`try..except on E: Exception do`) em métodos sendo testados, isso quebra o `Assert.WillRaise()`.
+1. ❌ Direct coupling to the database (`TSQLQuery`) in the class under test. Always abstract database access behind an `IRepository` and create a `TFakeRepository` for FPCUnit.
+2. ❌ Testing the UI. Restrict FPCUnit's scope to the Domain Layer and Application Services.
+3. ❌ Writing the whole class together with the tests. The user must be guided step by step in TDD. If the AI is required to provide everything, output the Tests first.
+4. ❌ Swallowing Exceptions (`try..except on E: Exception do`) in methods under test, as this breaks `AssertException()`.

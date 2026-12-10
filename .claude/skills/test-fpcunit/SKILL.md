@@ -1,87 +1,83 @@
 ---
 name: "FPCUnit Testing Patterns"
-description: "Padrões de testes unitários com FPCUnit para FreePascal/Lazarus — fixtures, mocking, integration tests"
+description: "Unit testing patterns with FPCUnit for FreePascal/Lazarus — fixtures, mocking, integration tests"
 ---
 
 # FPCUnit Testing Patterns — Skill
 
-Use esta skill ao criar ou organizar testes unitários em projetos FreePascal/Lazarus.
+Use this skill when creating or organizing unit tests in FreePascal/Lazarus projects.
 
-## Quando Usar
+## When to Use
 
-- Ao criar testes para novas funcionalidades
-- Ao aplicar TDD (Test-Driven Development)
-- Ao criar testes de integração com banco de dados
-- Ao refatorar testes existentes
+- When creating tests for new features
+- When applying TDD (Test-Driven Development)
+- When creating integration tests with a database
+- When refactoring existing tests
 
-## Estrutura de Projeto de Testes
+## Test Project Structure
 
 ```
 tests/
-├── MeuApp.Tests.lpr                 ← Projeto de testes
+├── MyApp.Tests.lpr                 ← Test project
 ├── Domain/
-│   ├── MeuApp.Tests.Customer.Entity.pas
-│   └── MeuApp.Tests.Order.Entity.pas
+│   ├── MyApp.Tests.Customer.Entity.pas
+│   └── MyApp.Tests.Order.Entity.pas
 ├── Application/
-│   ├── MeuApp.Tests.Customer.Service.pas
-│   └── MeuApp.Tests.Order.Service.pas
+│   ├── MyApp.Tests.Customer.Service.pas
+│   └── MyApp.Tests.Order.Service.pas
 ├── Infrastructure/
-│   └── MeuApp.Tests.Customer.Repository.pas
+│   └── MyApp.Tests.Customer.Repository.pas
 └── Helpers/
-    ├── MeuApp.Tests.Helpers.Database.pas
-    └── MeuApp.Tests.Helpers.Mocks.pas
+    ├── MyApp.Tests.Helpers.Database.pas
+    └── MyApp.Tests.Helpers.Mocks.pas
 ```
 
-## Test Fixture Básico
+## Basic Test Fixture
+
+FPCUnit tests inherit from `TTestCase` (unit `fpcunit`), are declared in the `published` section and are registered with `RegisterTest` (unit `testregistry`). FPCUnit uses no attributes (`[TestFixture]`, `[Test]`): those belong to DUnitX for Delphi.
 
 ```pascal
-unit MeuApp.Tests.Customer.Service;
+unit MyApp.Tests.Customer.Service;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  FPCUnit.TestFramework,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service;
+  SysUtils,
+  fpcunit,
+  testregistry,
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service,
+  MyApp.Tests.Helpers.Mocks;
 
 type
-  [TestFixture]
-  TCustomerServiceTest = class
+  TCustomerServiceTest = class(TTestCase)
   private
     FService: TCustomerService;
     FMockRepo: ICustomerRepository;
-  public
-    [Setup]
-    procedure Setup;
-
-    [TearDown]
-    procedure TearDown;
-
-    [Test]
+    { Calls that must raise: FPC 3.2 has no anonymous methods,
+      so they are methods passed to AssertException with @ }
+    procedure CreateWithEmptyName;
+    procedure CreateWithDuplicateCpf;
+    procedure GetWithUnknownId;
+  protected
+    procedure SetUp; override;
+    procedure TearDown; override;
+  published
     procedure CreateCustomer_WithValidData_ShouldSucceed;
-
-    [Test]
     procedure CreateCustomer_WithEmptyName_ShouldRaiseException;
-
-    [Test]
     procedure CreateCustomer_WithDuplicateCpf_ShouldRaiseException;
-
-    [Test]
     procedure GetById_WithExistingId_ShouldReturnCustomer;
-
-    [Test]
     procedure GetById_WithInvalidId_ShouldRaiseNotFoundException;
   end;
 
 implementation
 
-uses
-  System.SysUtils;
-
 { TCustomerServiceTest }
 
-procedure TCustomerServiceTest.Setup;
+procedure TCustomerServiceTest.SetUp;
 begin
   FMockRepo := TMemoryCustomerRepository.Create;
   FService := TCustomerService.Create(FMockRepo);
@@ -90,47 +86,42 @@ end;
 procedure TCustomerServiceTest.TearDown;
 begin
   FService.Free;
-  // FMockRepo é interface — liberado automaticamente
+  // FMockRepo is an interface — freed automatically
 end;
 
-[Test]
+procedure TCustomerServiceTest.CreateWithEmptyName;
+begin
+  FService.CreateCustomer('', '12345678901', 'joao@email.com');
+end;
+
+procedure TCustomerServiceTest.CreateWithDuplicateCpf;
+begin
+  FService.CreateCustomer('Maria', '12345678901', 'maria@email.com');
+end;
+
+procedure TCustomerServiceTest.GetWithUnknownId;
+begin
+  FService.GetById(999);
+end;
+
 procedure TCustomerServiceTest.CreateCustomer_WithValidData_ShouldSucceed;
 begin
-  Assert.WillNotRaiseAny(
-    procedure
-    begin
-      FService.CreateCustomer('João Silva', '12345678901', 'joao@email.com');
-    end
-  );
+  { Any exception raised here makes the test fail }
+  FService.CreateCustomer('João Silva', '12345678901', 'joao@email.com');
+  AssertNotNull(FMockRepo.FindByCpf('12345678901'));
 end;
 
-[Test]
 procedure TCustomerServiceTest.CreateCustomer_WithEmptyName_ShouldRaiseException;
 begin
-  Assert.WillRaise(
-    procedure
-    begin
-      FService.CreateCustomer('', '12345678901', 'joao@email.com');
-    end,
-    EValidationException
-  );
+  AssertException(EValidationException, @CreateWithEmptyName);
 end;
 
-[Test]
 procedure TCustomerServiceTest.CreateCustomer_WithDuplicateCpf_ShouldRaiseException;
 begin
   FService.CreateCustomer('João', '12345678901', 'joao@email.com');
-
-  Assert.WillRaise(
-    procedure
-    begin
-      FService.CreateCustomer('Maria', '12345678901', 'maria@email.com');
-    end,
-    EBusinessRuleException
-  );
+  AssertException(EBusinessRuleException, @CreateWithDuplicateCpf);
 end;
 
-[Test]
 procedure TCustomerServiceTest.GetById_WithExistingId_ShouldReturnCustomer;
 var
   LCustomer: TCustomer;
@@ -138,58 +129,48 @@ begin
   FService.CreateCustomer('João', '12345678901', 'joao@email.com');
 
   LCustomer := FService.GetById(1);
-  try
-    Assert.IsNotNull(LCustomer);
-    Assert.AreEqual('João', LCustomer.Name);
-  finally
-    LCustomer.Free;
-  end;
+  AssertNotNull(LCustomer);
+  AssertEquals('João', LCustomer.Name);
+  { The in-memory repository owns its items: do not free LCustomer here }
 end;
 
-[Test]
 procedure TCustomerServiceTest.GetById_WithInvalidId_ShouldRaiseNotFoundException;
 begin
-  Assert.WillRaise(
-    procedure
-    begin
-      FService.GetById(999);
-    end,
-    EEntityNotFoundException
-  );
+  AssertException(EEntityNotFoundException, @GetWithUnknownId);
 end;
 
 initialization
-  TFPCUnit.RegisterTestFixture(TCustomerServiceTest);
+  RegisterTest(TCustomerServiceTest);
 
 end.
 ```
 
-## Mock Repository (em memória)
+## Mock Repository (in memory)
 
 ```pascal
-unit MeuApp.Tests.Helpers.Mocks;
+unit MyApp.Tests.Helpers.Mocks;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  System.SysUtils,
-  System.Generics.Collections,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  SysUtils,
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf; { declares TCustomerList (fgl) }
 
 type
   TMemoryCustomerRepository = class(TInterfacedObject, ICustomerRepository)
   private
-    FItems: TObjectList<TCustomer>;
+    FItems: TCustomerList;
     FNextId: Integer;
   public
     constructor Create;
     destructor Destroy; override;
 
     function FindById(AId: Integer): TCustomer;
-    function FindAll: TObjectList<TCustomer>;
+    function FindAll: TCustomerList;
     function FindByCpf(const ACpf: string): TCustomer;
-    function Exists(AId: Integer): Boolean;
     procedure Insert(ACustomer: TCustomer);
     procedure Update(ACustomer: TCustomer);
     procedure Delete(AId: Integer);
@@ -200,14 +181,14 @@ implementation
 constructor TMemoryCustomerRepository.Create;
 begin
   inherited Create;
-  FItems := TObjectList<TCustomer>.Create(False);
+  FItems := TCustomerList.Create(True); { owns the customers }
   FNextId := 1;
 end;
 
 destructor TMemoryCustomerRepository.Destroy;
 begin
   FItems.Free;
-  inherited;
+  inherited Destroy;
 end;
 
 procedure TMemoryCustomerRepository.Insert(ACustomer: TCustomer);
@@ -217,70 +198,82 @@ begin
   FItems.Add(ACustomer);
 end;
 
-// ... demais métodos seguem o mesmo padrão
+function TMemoryCustomerRepository.FindById(AId: Integer): TCustomer;
+var
+  LCustomer: TCustomer;
+begin
+  Result := nil;
+  for LCustomer in FItems do
+    if LCustomer.Id = AId then
+      Exit(LCustomer);
+end;
+
+// ... the other methods follow the same pattern
 ```
 
-## Convenções de Nomenclatura de Testes
+## Test Naming Conventions
 
 ```
 MethodName_Scenario_ExpectedBehavior
 ```
 
-| Exemplo | Significado |
+| Example | Meaning |
 |---------|-------------|
-| `CreateCustomer_WithValidData_ShouldSucceed` | Cenário feliz |
-| `CreateCustomer_WithEmptyName_ShouldRaiseException` | Validação |
+| `CreateCustomer_WithValidData_ShouldSucceed` | Happy path |
+| `CreateCustomer_WithEmptyName_ShouldRaiseException` | Validation |
 | `GetById_WithInvalidId_ShouldRaiseNotFoundException` | Not found |
-| `Delete_WhenItemHasDependencies_ShouldRaiseException` | Regra de negócio |
+| `Delete_WhenItemHasDependencies_ShouldRaiseException` | Business rule |
 
-## Assertions Comuns do FPCUnit
+## Common FPCUnit Assertions
 
 ```pascal
-// Igualdade
-Assert.AreEqual(Expected, Actual);
-Assert.AreEqual('João', LCustomer.Name);
+// Equality (optional message as the first parameter)
+AssertEquals(Expected, Actual);
+AssertEquals('João', LCustomer.Name);
+AssertEquals('Total', 150.0, LOrder.Total, 0.001); // floats: with a tolerance
 
-// Nulidade
-Assert.IsNotNull(LCustomer);
-Assert.IsNull(LResult);
+// Nullity
+AssertNotNull(LCustomer);
+AssertNull(LResult);
 
-// Booleanos
-Assert.IsTrue(LCustomer.IsActive);
-Assert.IsFalse(LOrder.IsCancelled);
+// Booleans
+AssertTrue(LCustomer.IsActive);
+AssertFalse(LOrder.IsCancelled);
 
-// Exceptions
-Assert.WillRaise(AnonProc, EValidationException);
-Assert.WillNotRaiseAny(AnonProc);
+// Exceptions: a method of the test class, passed with @
+AssertException(EValidationException, @CreateWithEmptyName);
 
-// Contagem
-Assert.AreEqual(3, LList.Count);
+// Count
+AssertEquals(3, LList.Count);
 ```
 
-## Teste de Integração com SQLite em Memória
+## Integration Test with In-Memory SQLite
 
 ```pascal
-[TestFixture]
-TCustomerRepositoryIntegrationTest = class
-private
-  FConnection: TSQLConnection;
-  FRepository: ICustomerRepository;
-public
-  [Setup]
-  procedure Setup;
+uses
+  SysUtils, fpcunit, testregistry, sqldb, sqlite3conn;
 
-  [TearDown]
-  procedure TearDown;
-end;
+type
+  TCustomerRepositoryIntegrationTest = class(TTestCase)
+  private
+    FConnection: TSQLite3Connection;
+    FTransaction: TSQLTransaction;
+    FRepository: ICustomerRepository;
+  protected
+    procedure SetUp; override;
+    procedure TearDown; override;
+  end;
 
-procedure TCustomerRepositoryIntegrationTest.Setup;
+procedure TCustomerRepositoryIntegrationTest.SetUp;
 begin
-  FConnection := TSQLConnection.Create(nil);
-  FConnection.DriverName := 'SQLite';
-  FConnection.Params.Database := ':memory:';
-  FConnection.Connected := True;
+  FConnection := TSQLite3Connection.Create(nil);
+  FTransaction := TSQLTransaction.Create(nil);
+  FConnection.Transaction := FTransaction;
+  FConnection.DatabaseName := ':memory:';
+  FConnection.Open;
 
-  // Criar schema
-  FConnection.ExecSQL(
+  // Create the schema
+  FConnection.ExecuteDirect(
     'CREATE TABLE customers (' +
     '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
     '  name TEXT NOT NULL,' +
@@ -289,22 +282,27 @@ begin
     '  status INTEGER DEFAULT 0' +
     ')'
   );
+  FTransaction.Commit;
 
-  FRepository := TSQLdb/ZeosCustomerRepository.Create(FConnection);
+  FRepository := TCustomerRepository.Create(FConnection);
 end;
 
 procedure TCustomerRepositoryIntegrationTest.TearDown;
 begin
+  FRepository := nil; { release the repository before the connection }
+  FConnection.Close;
+  FTransaction.Free;
   FConnection.Free;
 end;
 ```
 
-## Checklist de Testes
+## Testing Checklist
 
-- [ ] Nome do teste segue `MethodName_Scenario_ExpectedBehavior`?
-- [ ] Setup e TearDown limpos e sem efeitos colaterais?
-- [ ] Teste verifica UMA coisa?
-- [ ] Objetos liberados corretamente no TearDown e em try/finally?
-- [ ] Mock repository usado para testes de Service?
-- [ ] SQLite `:memory:` usado para testes de integração de Repository?
-- [ ] Testa cenário feliz E cenários de erro?
+- [ ] Does the test name follow `MethodName_Scenario_ExpectedBehavior`?
+- [ ] Are Setup and TearDown clean and free of side effects?
+- [ ] Does the test check ONE thing?
+- [ ] Are objects freed correctly in TearDown and in try/finally?
+- [ ] Is the test class registered with `RegisterTest` in the `initialization` section?
+- [ ] Is a mock repository used for Service tests?
+- [ ] Is SQLite `:memory:` used for Repository integration tests?
+- [ ] Does it test the happy path AND the error scenarios?

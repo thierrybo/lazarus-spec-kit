@@ -1,36 +1,36 @@
 ---
 name: "IntraWeb Framework Patterns"
-description: "Padrões de desenvolvimento web stateful usando IntraWeb com FreePascal/Lazarus — UserSession, TIWAppForm, thread safety, e design."
+description: "Stateful web development patterns using IntraWeb with FreePascal/Lazarus — UserSession, TIWAppForm, thread safety, and design."
 alwaysApply: false
 ---
 
 # IntraWeb Framework — Skill
 
-Use esta skill ao desenvolver ou modernizar aplicações Web usando o framework **IntraWeb** em projetos **FreePascal / Lazarus**.
+Use this skill when developing or modernizing Web applications using the **IntraWeb** framework in **FreePascal / Lazarus** projects.
 
-## 1. Contexto e Aplicação
-- **IntraWeb** é um framework stateful para Web, amplamente compatível com Lazarus.
-- Cada usuário conectado possui uma sessão dedicada que reside em memória no servidor.
-- O paradigma de desenvolvimento é muito similar ao desenvolvimento desktop tradicional (arrastar e soltar componentes), mas rodando no browser ("Web VCL/LCL").
+## 1. Context and Usage
+- **IntraWeb** is a stateful Web framework, broadly compatible with Lazarus.
+- Each connected user has a dedicated session that lives in memory on the server.
+- The development paradigm is very similar to traditional desktop development (drag-and-drop components), but running in the browser ("Web VCL/LCL").
 
-## 2. Padrões Obrigatórios
+## 2. Mandatory Patterns
 
-### Acesso a Dados e Variáveis Globais (Proibido)
-O IntraWeb é nativamente multithread (uma thread por requisição) e stateful (uma sessão contínua por usuário). 
-- ❌ **NUNCA** declare ou acesse Instâncias de Banco de Dados (`TSQLConnection`, `TSQLQuery`), Conexões REST ou variáveis de contexto em unidades de formulário (`unit`) como globais na seção `var`. 
-- Isso causa cruzamento de estado (Cross-Session Data Leak) onde um usuário altera e enxerga os dados do outro.
-- ✅ **SEMPRE** utilize o objeto global `UserSession` (geralmente provido pela unit `UnitUserSession` ou via método `UserSession()`) para guardar propriedades relativas ao usuário logado, como `UserId`, `Role`, ou `TenantId`.
-- Crie instâncias isoladas de `DataModule` (ex: `TdmDatabase`) no momento de uso na thread, ou amarre um exclusivo no escopo da `UserSession`.
+### Data Access and Global Variables (Forbidden)
+IntraWeb is natively multithreaded (one thread per request) and stateful (one continuous session per user). 
+- ❌ **NEVER** declare or access Database Instances (`TSQLConnection`, `TSQLQuery`), REST Connections or context variables in form units (`unit`) as globals in the `var` section. 
+- This causes state crossover (Cross-Session Data Leak) where one user changes and sees another user's data.
+- ✅ **ALWAYS** use the global `UserSession` object (usually provided by the `UnitUserSession` unit or via the `UserSession()` method) to store properties related to the logged-in user, such as `UserId`, `Role`, or `TenantId`.
+- Create isolated `DataModule` instances (e.g. `TdmDatabase`) at the point of use in the thread, or bind a dedicated one to the `UserSession` scope.
 
-### Formulários
-- ❌ **NUNCA** faça herança LCL (`TForm`) quando construir uma tela para a Web.
-- ✅ Todos os forms no projeto devem herdar de `TIWAppForm`.
+### Forms
+- ❌ **NEVER** use LCL inheritance (`TForm`) when building a Web screen.
+- ✅ All forms in the project must inherit from `TIWAppForm`.
 
-## 3. Instanciação e Limpeza
-Formulários no IntraWeb são criados associados à aplicação web chamando `.Create(WebApplication)`.
-Evite liberar forms "cegamente" usando `.Free` no code-behind a menos que se trate de uma arquitetura popup estritamente isolada. O gerenciador de ciclo de vida do próprio servidor IntraWeb fará a coleta quando a sessão ou form for descartado via método `Release`.
+## 3. Instantiation and Cleanup
+Forms in IntraWeb are created tied to the web application by calling `.Create(WebApplication)`.
+Avoid freeing forms "blindly" with `.Free` in the code-behind unless it is a strictly isolated popup architecture. The IntraWeb server's own lifecycle manager will collect them when the session or form is discarded via the `Release` method.
 
-## Exemplo de Boa Prática de Login e Sessão
+## Login and Session Best-Practice Example
 
 ```pascal
 procedure TIWFormLogin.IWButtonLoginClick(Sender: TObject);
@@ -43,15 +43,15 @@ begin
   LUser := LUserService.Authenticate(IWEditUser.Text, IWEditPass.Text);
   if Assigned(LUser) then
   begin
-    // Salva na UserSession para que o estado seja retido entre requests
+    // Store in UserSession so the state is kept between requests
     UserSession.LoggedUserID := LUser.Id;
     UserSession.TenantID := LUser.TenantId;
     
-    // Libera a tela de login
+    // Release the login screen
     TIWFormDashboard.Create(WebApplication).Show;
     Release;
   end
   else
-    WebApplication.ShowMessage('Acesso Negado');
+    WebApplication.ShowMessage('Access Denied');
 end;
 ```

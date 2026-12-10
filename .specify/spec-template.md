@@ -1,68 +1,68 @@
-# Especificação: [Nome da Feature]
+# Specification: [Feature Name]
 
-## Contexto
+## Context
 
-<!-- Descreva o problema ou necessidade que esta feature resolve -->
+<!-- Describe the problem or need this feature solves -->
 
-## Requisitos Funcionais
+## Functional Requirements
 
 ### User Stories
 
-1. **Como** [tipo de usuário], **quero** [ação], **para** [benefício].
-2. **Como** [tipo de usuário], **quero** [ação], **para** [benefício].
+1. **As a** [user type], **I want** [action], **so that** [benefit].
+2. **As a** [user type], **I want** [action], **so that** [benefit].
 
-### Critérios de Aceitação (EARS)
+### Acceptance Criteria (EARS)
 
-<!-- Use EARS notation: WHEN [condição] THE SYSTEM SHALL [comportamento] -->
+<!-- Use EARS notation: WHEN [condition] THE SYSTEM SHALL [behavior] -->
 
-1. **WHEN** [evento/condição] **THE SYSTEM SHALL** [comportamento esperado].
-2. **WHEN** [evento/condição] **THE SYSTEM SHALL** [comportamento esperado].
-3. **WHEN** [evento/condição] **THE SYSTEM SHALL** [comportamento esperado].
+1. **WHEN** [event/condition] **THE SYSTEM SHALL** [expected behavior].
+2. **WHEN** [event/condition] **THE SYSTEM SHALL** [expected behavior].
+3. **WHEN** [event/condition] **THE SYSTEM SHALL** [expected behavior].
 
-## Requisitos Não-Funcionais
+## Non-Functional Requirements
 
-- **Performance:** [ex: processamento final < 500ms]
-- **Compatibilidade:** [ex: Lazarus 3.x+, Windows 10+]
-- **Banco de dados:** [ex: SQLite via SQLdb]
+- **Performance:** [e.g. final processing < 500ms]
+- **Compatibility:** [e.g. Lazarus 3.x+, Windows 10+]
+- **Database:** [e.g. SQLite via SQLdb]
 
-## Regras de Negócio
+## Business Rules
 
-1. [Regra 1]
-2. [Regra 2]
+1. [Rule 1]
+2. [Rule 2]
 
-## Modelo de Dados
+## Data Model
 
-### Entidades
+### Entities
 
 ```pascal
 type
-  T[NomeDaEntidade] = class
+  T[EntityName] = class
   private
     FId: Integer;
-    // ... demais campos internos
+    // ... other internal fields
   public
     property Id: Integer read FId write FId;
     // ... properties
   end;
 ```
 
-### Tabelas
+### Tables
 
 ```sql
-CREATE TABLE [nome_tabela] (
+CREATE TABLE [table_name] (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  -- defina restrições (NOT NULL, FK)
+  -- define constraints (NOT NULL, FK)
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
 ## Wireframe / Layout
 
-<!-- Descreva ou referencie os componentes LCL macro na tela -->
+<!-- Describe or reference the main LCL components on the screen -->
 
-- Form principal: `Tfrm[Nome]`
-- Componentes chave LCL: `pgcMain` (TPageControl), `tabSearch`, `tabEdit`
+- Main form: `Tfrm[Name]`
+- Key LCL components: `pgcMain` (TPageControl), `tabSearch`, `tabEdit`
 
-## Fora de Escopo
+## Out of Scope
 
-- [O que NÃO será feito nesta spec]
+- [What will NOT be done in this spec]

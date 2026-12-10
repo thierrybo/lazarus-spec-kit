@@ -1,46 +1,53 @@
 ---
 name: "FreePascal/Lazarus SOLID Patterns"
-description: "Padrões de implementação SOLID para projetos FreePascal/Lazarus — Repository, Service, Factory, Strategy com constructor injection e interfaces"
+description: "SOLID implementation patterns for FreePascal/Lazarus projects — Repository, Service, Factory, Strategy with constructor injection and interfaces"
 ---
 
 # FreePascal/Lazarus SOLID Patterns — Skill
 
-Use esta skill quando o usuário solicitar criação de classes, services, repositories ou qualquer estrutura que siga os princípios SOLID em FreePascal/Lazarus.
+Use this skill when the user asks to create classes, services, repositories or any structure that follows the SOLID principles in FreePascal/Lazarus.
 
-## Quando Usar
+## When to Use
 
-- Ao criar uma nova **entidade** de domínio
-- Ao criar um **repository** (acesso a dados)
-- Ao criar um **service** (lógica de negócio)
-- Ao implementar um **use case**
-- Ao aplicar qualquer padrão de projeto (Factory, Strategy, Observer)
+- When creating a new domain **entity**
+- When creating a **repository** (data access)
+- When creating a **service** (business logic)
+- When implementing a **use case**
+- When applying any design pattern (Factory, Strategy, Observer)
 
 ## Repository Pattern
 
-### Interface do Repository
+### Repository Interface
 
 ```pascal
-unit MeuApp.Domain.Customer.Repository.Intf;
+unit MyApp.Domain.Customer.Repository.Intf;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  System.Generics.Collections,
-  MeuApp.Domain.Customer.Entity;
+  fgl,
+  MyApp.Domain.Customer.Entity;
 
 type
   /// <summary>
-  ///   Interface para operações de leitura de clientes.
+  ///   Generic list of customers (unit fgl). Use specialize, not TObjectList<T>.
+  /// </summary>
+  TCustomerList = specialize TFPGObjectList<TCustomer>;
+
+  /// <summary>
+  ///   Interface for customer read operations.
   /// </summary>
   ICustomerReadRepository = interface
     ['{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}']
     function FindById(AId: Integer): TCustomer;
-    function FindAll: TObjectList<TCustomer>;
+    function FindAll: TCustomerList;
     function FindByCpf(const ACpf: string): TCustomer;
   end;
 
   /// <summary>
-  ///   Interface para operações de escrita de clientes.
+  ///   Interface for customer write operations.
   /// </summary>
   ICustomerWriteRepository = interface
     ['{B2C3D4E5-F6A7-8901-BCDE-F12345678901}']
@@ -50,7 +57,7 @@ type
   end;
 
   /// <summary>
-  ///   Interface completa de repository combinando leitura e escrita.
+  ///   Full repository interface combining read and write.
   /// </summary>
   ICustomerRepository = interface(ICustomerReadRepository)
     ['{C3D4E5F6-A7B8-9012-CDEF-123456789012}']
@@ -64,19 +71,20 @@ implementation
 end.
 ```
 
-### Implementação com SQLdb/Zeos
+### Implementation with SQLdb
 
 ```pascal
-unit MeuApp.Infra.Customer.Repository;
+unit MyApp.Infra.Customer.Repository;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  System.SysUtils,
-  System.Generics.Collections,
-  SQLdb/Zeos.Comp.Client,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf;
+  SysUtils,
+  sqldb,
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf;
 
 type
   TCustomerRepository = class(TInterfacedObject, ICustomerRepository)
@@ -87,7 +95,7 @@ type
 
     { ICustomerReadRepository }
     function FindById(AId: Integer): TCustomer;
-    function FindAll: TObjectList<TCustomer>;
+    function FindAll: TCustomerList;
     function FindByCpf(const ACpf: string): TCustomer;
 
     { ICustomerWriteRepository }
@@ -113,7 +121,7 @@ begin
   Result := nil;
   LQuery := TSQLQuery.Create(nil);
   try
-    LQuery.Connection := FConnection;
+    LQuery.DataBase := FConnection; // uses the connection's default Transaction
     LQuery.SQL.Text := 'SELECT * FROM customers WHERE id = :id';
     LQuery.ParamByName('id').AsInteger := AId;
     LQuery.Open;
@@ -128,20 +136,22 @@ begin
   end;
 end;
 
-// ... demais métodos seguem o mesmo padrão
+// ... the other methods follow the same pattern
 ```
 
 ## Service Pattern
 
-### Interface do Service
+### Service Interface
 
 ```pascal
-unit MeuApp.Application.Customer.Service.Intf;
+unit MyApp.Application.Customer.Service.Intf;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  MeuApp.Domain.Customer.Entity;
+  MyApp.Domain.Customer.Entity;
 
 type
   ICustomerService = interface
@@ -157,22 +167,24 @@ implementation
 end.
 ```
 
-### Implementação do Service
+### Service Implementation
 
 ```pascal
-unit MeuApp.Application.Customer.Service;
+unit MyApp.Application.Customer.Service;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  System.SysUtils,
-  MeuApp.Domain.Customer.Entity,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  SysUtils,
+  MyApp.Domain.Customer.Entity,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   /// <summary>
-  ///   Service de clientes com validação e orquestração de dependências.
+  ///   Customer service with validation and dependency orchestration.
   /// </summary>
   TCustomerService = class(TInterfacedObject, ICustomerService)
   private
@@ -228,30 +240,32 @@ procedure TCustomerService.ValidateCpf(const ACpf: string);
 const
   CPF_LENGTH = 11;
 begin
-  if ACpf.Trim.IsEmpty then
+  if Trim(ACpf) = '' then
     raise EValidationException.Create('CPF cannot be empty');
-  if ACpf.Length <> CPF_LENGTH then
+  if Length(ACpf) <> CPF_LENGTH then
     raise EValidationException.CreateFmt('CPF must have %d digits', [CPF_LENGTH]);
 end;
 
-// ... demais métodos
+// ... other methods
 ```
 
 ## Factory Pattern
 
 ```pascal
-unit MeuApp.Infra.Factory;
+unit MyApp.Infra.Factory;
+
+{$mode objfpc}{$H+}
 
 interface
 
 uses
-  SQLdb/Zeos.Comp.Client,
-  MeuApp.Domain.Customer.Repository.Intf,
-  MeuApp.Application.Customer.Service.Intf;
+  sqldb,
+  MyApp.Domain.Customer.Repository.Intf,
+  MyApp.Application.Customer.Service.Intf;
 
 type
   /// <summary>
-  ///   Factory para criar instâncias de services e repositories.
+  ///   Factory for creating service and repository instances.
   /// </summary>
   TServiceFactory = class
   public
@@ -262,8 +276,8 @@ type
 implementation
 
 uses
-  MeuApp.Infra.Customer.Repository,
-  MeuApp.Application.Customer.Service;
+  MyApp.Infra.Customer.Repository,
+  MyApp.Application.Customer.Service;
 
 class function TServiceFactory.CreateCustomerRepository(AConnection: TSQLConnection): ICustomerRepository;
 begin
@@ -282,13 +296,15 @@ end;
 ## Strategy Pattern
 
 ```pascal
-unit MeuApp.Domain.Tax.Strategy;
+unit MyApp.Domain.Tax.Strategy;
+
+{$mode objfpc}{$H+}
 
 interface
 
 type
   /// <summary>
-  ///   Interface para estratégias de cálculo de imposto.
+  ///   Interface for tax calculation strategies.
   /// </summary>
   ITaxCalculator = interface
     ['{E5F6A7B8-C9D0-1234-EF01-345678901234}']
@@ -339,17 +355,17 @@ begin
 end;
 ```
 
-## Checklist para Novas Implementações
+## Checklist for New Implementations
 
-Ao criar qualquer nova funcionalidade, verificar:
+When creating any new feature, check:
 
-- [ ] Interface definida no Domain?
-- [ ] Implementação no Infrastructure?
-- [ ] Service no Application com constructor injection?
-- [ ] Factory method atualizado?
-- [ ] Guard clauses no início dos métodos?
-- [ ] Try/finally para objetos temporários?
-- [ ] Nomes seguindo convenções (T, I, E, F, A, L)?
-- [ ] XMLDoc nos métodos públicos?
-- [ ] Métodos ≤ 20 linhas?
-- [ ] Sem `with`, sem variáveis globais, sem números mágicos?
+- [ ] Interface defined in the Domain?
+- [ ] Implementation in the Infrastructure?
+- [ ] Service in the Application with constructor injection?
+- [ ] Factory method updated?
+- [ ] Guard clauses at the start of methods?
+- [ ] Try/finally for temporary objects?
+- [ ] Names following the conventions (T, I, E, F, A, L)?
+- [ ] XMLDoc on public methods?
+- [ ] Methods ≤ 20 lines?
+- [ ] No `with`, no global variables, no magic numbers?

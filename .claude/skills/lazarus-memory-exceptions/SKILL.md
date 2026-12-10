@@ -1,30 +1,30 @@
 ---
-description: Boas práticas de gerenciamento de memória, prevenção de memory leaks e tratamento de exceções em FreePascal/Lazarus
+description: Best practices for memory management, memory leak prevention and exception handling in FreePascal/Lazarus
 ---
 
-# 🧠 Gerenciamento de Memória e Exceções em FreePascal/Lazarus
+# 🧠 Memory and Exception Management in FreePascal/Lazarus
 
-## Contexto
+## Context
 
-FreePascal/Lazarus possui um **gerenciamento de memória manual** para instâncias de classes (não derivadas de interfaces) e usa **ARC (Automatic Reference Counting)** apenas para interfaces (`IInterface`), Strings, Arrays Dinâmicos e tipos anônimos. Tratamento pobre de exceções e esquecimento da liberação da memória resultam em **Memory Leaks** crônicos, falhas catastróficas em produção e instabilidade sistêmica.
+FreePascal/Lazarus has **manual memory management** for class instances (not derived from interfaces) and uses **ARC (Automatic Reference Counting)** only for interfaces (`IInterface`), Strings, Dynamic Arrays and anonymous types. Poor exception handling and forgetting to free memory result in chronic **Memory Leaks**, catastrophic production failures and systemic instability.
 
-Como a IA, você deve proativamente garantir que todo objeto criado seja liberado independentemente de fluxos de erro.
+As the AI, you must proactively ensure that every created object is freed regardless of error flows.
 
-## Objetivos desta Skill
+## Goals of this Skill
 
-- Ensinar como gerar blocos seguros de `try..finally`.
-- Prevenir Memory Leaks orientando sobre `Free` e `FreeAndNil`.
-- Promover o uso de Interfaces para automação de memória.
-- Instituir o tratamento defensivo e tipado de Exceções (`try..except`).
-- Introduzir Exceções de Domínio customizadas.
+- Teach how to generate safe `try..finally` blocks.
+- Prevent Memory Leaks with guidance on `Free` and `FreeAndNil`.
+- Promote the use of Interfaces for automatic memory handling.
+- Establish defensive, typed Exception handling (`try..except`).
+- Introduce custom Domain Exceptions.
 
 ---
 
-## 🛑 Gerenciamento de Memória: Regras Críticas
+## 🛑 Memory Management: Critical Rules
 
-### 1. O Padrão Ouro: `try..finally`
-Sempre que uma instância de objeto for criada e não tiver um Owner que a gerencie, instancie em um bloco `try..finally`.
-O `try` deve ocorrer **IMEDIATAMENTE** na linha subsequente à criação.
+### 1. The Gold Standard: `try..finally`
+Whenever an object instance is created and has no Owner managing it, instantiate it in a `try..finally` block.
+The `try` must come **IMMEDIATELY** on the line after the creation.
 
 ```pascal
 var
@@ -40,29 +40,29 @@ begin
 end;
 ```
 
-**Anti-Pattern (NÃO USE):**
-Código entre o `Create` e o `try` pode gerar uma exceção, vazando o objeto recém-criado.
+**Anti-Pattern (DO NOT USE):**
+Code between the `Create` and the `try` may raise an exception, leaking the newly created object.
 ```pascal
-  // ERRADO - vazamento em potencial!
+  // WRONG - potential leak!
   LList := TStringList.Create;
   LList.Add('Item 1');
   try
     // ...
 ```
 
-### 2. Múltiplos Objetos no Mesmo Bloco
-Ao alocar múltiplos recursos temporários em um mesmo método, não aninhe dezenas de `try..finally` caso não seja estritamente necessário. Mas cuide para inicializar todos com `nil` antes se houver chance de vazamento, ou aninhe com prudência. O padrão ideal é liberação sequencial garantida, mas o aninhamento estrito é o mais seguro para alocações encadeadas:
+### 2. Multiple Objects in the Same Block
+When allocating multiple temporary resources in the same method, do not nest dozens of `try..finally` blocks unless strictly necessary. But take care to initialize them all to `nil` first if there is a chance of leaking, or nest them carefully. The ideal pattern is guaranteed sequential release, but strict nesting is the safest for chained allocations:
 
 ```pascal
 var
   LStream: TMemoryStream;
-  LReader: TStreamReader;
+  LReader: TStreamReader; // unit streamex
 begin
   LStream := TMemoryStream.Create;
   try
     LReader := TStreamReader.Create(LStream);
     try
-      // lógicas com ambos
+      // logic using both
     finally
       LReader.Free;
     end;
@@ -72,18 +72,18 @@ begin
 end;
 ```
 
-### 3. Evite Criar Objetos para Passagem Simples
-Se uma API recebe um parâmetro de classe, declare uma interface ou instancie antes do método com `try..finally`. Nunca passe um `.Create` inline para um parâmetro num método se não tiver garantia absoluta de que a função consumidora irá liberar a memória.
+### 3. Avoid Creating Objects Just to Pass Them
+If an API receives a class parameter, declare an interface or instantiate it before the method with `try..finally`. Never pass an inline `.Create` to a method parameter unless you are absolutely sure that the consuming function will free the memory.
 
-### 4. Garbage Collection via Intefaces
-Para Injeção de Dependências, Patterns de Repositório/Serviço ou Classes Funcionais Temporárias, use herança de `TInterfacedObject` vinculada a uma `Interface`.
-O FreePascal/Lazarus eliminará a instância quando o contador de referências chegar a zero.
+### 4. Garbage Collection via Interfaces
+For Dependency Injection, Repository/Service Patterns or Temporary Functional Classes, inherit from `TInterfacedObject` bound to an `Interface`.
+FreePascal/Lazarus will destroy the instance when the reference counter reaches zero.
 ```pascal
 var
   LService: ICustomerService;
 begin
-  // Sem try..finally e sem chamadas de .Free.
-  // Memória é varrida ao sair do escopo desta procedure.
+  // No try..finally and no .Free calls.
+  // Memory is released when leaving the scope of this procedure.
   LService := TCustomerService.Create; 
   LService.ProcessDailyBatch;
 end;
@@ -91,23 +91,23 @@ end;
 
 ---
 
-## 🚨 Tratamento de Exceções: O Padrão Transparente
+## 🚨 Exception Handling: The Transparent Pattern
 
-### 1. Capturas Específicas, Não Genéricas
-Use `try..except` primariamente para interceptar erros recuperáveis, logar falhas sem interromper loops, ou transformar exceções de infraestrutura em exceções de domínio mais semânticas.
-Nunca "Cale" (Swallow) uma exceção sem justificativa lógica.
+### 1. Specific Catches, Not Generic Ones
+Use `try..except` primarily to intercept recoverable errors, log failures without interrupting loops, or turn infrastructure exceptions into more meaningful domain exceptions.
+Never "Swallow" an exception without a logical justification.
 
 ```pascal
 try
   PerformDatabaseCommit;
 except
-  // Captura ESPECÍFICA de banco de dados
-  on E: EFDDBEngineException do
+  // SPECIFIC database catch
+  on E: ESQLDatabaseError do // unit sqldb (Firebird, MySQL, SQLite); PostgreSQL raises EPQDatabaseError
   begin
-    Logger.Error('Falha no banco de dados [Cód: %d]: %s', [E.ErrorCode, E.Message]);
-    raise EDatabaseConnectionException.Create('Serviço temporariamente indisponível.');
+    Logger.Error('Database failure [Code: %d]: %s', [E.ErrorCode, E.Message]);
+    raise EDatabaseConnectionException.Create('Service temporarily unavailable.');
   end;
-  // Captura ESPECÍFICA de validação
+  // SPECIFIC validation catch
   on E: EValidationException do
   begin
     ShowWarning(E.Message);
@@ -115,32 +115,32 @@ except
 end;
 ```
 
-**Anti-Pattern (NÃO USE):**
-Isto cega o rastreio da aplicação (esconde `AccessViolations` e `Out of Memory`).
+**Anti-Pattern (DO NOT USE):**
+This blinds application tracing (it hides `AccessViolations` and `Out of Memory`).
 ```pascal
 try
   ProcessData;
 except
-  // Errado! Esconde qualquer erro do desenvolvedor durante debug!
+  // Wrong! Hides any error from the developer during debugging!
 end;
 ```
 
-### 2. Criação de Exceções Baseadas na Lógica de Negócios (DDD)
-Não use `raise Exception.Create(str)`. Declare exceções coesas para permitir interceptação elegante pelas camadas superiores (Controllers REST, Interface UI).
+### 2. Creating Exceptions Based on Business Logic (DDD)
+Do not use `raise Exception.Create(str)`. Declare cohesive exceptions to allow elegant interception by the upper layers (REST Controllers, UI).
 
 ```pascal
 type
-  // Domínio / Essência das Regras
+  // Domain / Core Rules
   EBusinessRuleException = class(Exception);
   ECustomerLimitReachedException = class(EBusinessRuleException);
   
-  // Infraestrutura
+  // Infrastructure
   EInfrastructureException = class(Exception);
   EDatabaseConnectionException = class(EInfrastructureException);
 ```
 
-### 3. Encapsulando Erros e `Raise` sem Modificar Contexto
-Se precisar apenas realizar um log pontual mas quiser que a exceção flua naturalmente para a UI global, utilize apenas `raise;` puro.
+### 3. Wrapping Errors and `Raise` without Changing Context
+If you only need to log something but want the exception to flow naturally to the global UI, use a bare `raise;`.
 
 ```pascal
 try
@@ -149,17 +149,17 @@ except
   on E: Exception do
   begin
     Logger.LogError('Critical failure', E);
-    raise; // REPROJETA a exceção original com a mesma stack-trace
+    raise; // RE-RAISES the original exception with the same stack trace
   end;
 end;
 ```
 
 ---
 
-## 💡 Fluxo de Ação da IA
+## 💡 AI Action Flow
 
-Quando solicitado a escrever/refatorar código:
-1. Revise se cada `TObject.Create` resultará numa desalocação (`.Free` ou Ownership de terceiros).
-2. Injete `try..finally` se notar código legado sem ele.
-3. Se gerar Serviços, recomende Injeção de Dependências por Interfaces (`IService`) para simplificar varredura de lixo (GC).
-4. Em lógicas que possam falhar, crie Exceções Tipológicas para validar fluxo e prevenir condicionais espaguete de código de erro (`if return = -1 then`).
+When asked to write/refactor code:
+1. Check that every `TObject.Create` results in a deallocation (`.Free` or third-party Ownership).
+2. Inject `try..finally` if you notice legacy code without it.
+3. If you generate Services, recommend Dependency Injection through Interfaces (`IService`) to simplify garbage collection (GC).
+4. In logic that may fail, create Typed Exceptions to validate the flow and prevent spaghetti error-code conditionals (`if return = -1 then`).

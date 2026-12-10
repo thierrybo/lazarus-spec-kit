@@ -1,82 +1,82 @@
 # FreePascal Lazarus AI Spec-Kit — AGENTS.md
 
-> Este arquivo é reconhecido automaticamente por **Antigravity**, **GitHub Copilot**, **Cursor** e **Kiro**.
-> Ele define as regras universais para desenvolvimento FreePascal e Lazarus com IA.
+> This file is automatically recognized by **Antigravity**, **GitHub Copilot**, **Cursor** and **Kiro**.
+> It defines the universal rules for FreePascal and Lazarus development with AI.
 
-## Linguagem e Stack
+## Language and Stack
 
-- **Linguagem:** Object Pascal (FreePascal / FPC)
-- **IDE Nativa:** Lazarus
+- **Language:** Object Pascal (FreePascal / FPC)
+- **Native IDE:** Lazarus
 - **Frameworks:** LCL (Lazarus Component Library)
-- **Banco de dados:** SQLdb, ZeosLib (SQLite, PostgreSQL, Firebird, MySQL, SQL Server)
-- **Testes:** FPCUnit, DUnit
+- **Database:** SQLdb, ZeosLib (SQLite, PostgreSQL, Firebird, MySQL, SQL Server)
+- **Testing:** FPCUnit, DUnit
 - **Build:** lazbuild / fpc
-- **Extensões de arquivo:** `.pas` / `.pp` (units), `.lfm` (forms), `.lpr` (project), `.lpk` (package), `.lpi` (project info)
+- **File extensions:** `.pas` / `.pp` (units), `.lfm` (forms), `.lpr` (project), `.lpk` (package), `.lpi` (project info)
 
-## Padrões Específicos FreePascal / Lazarus (vs Delphi)
+## FreePascal / Lazarus Specific Patterns (vs Delphi)
 
-Como a IA pode ser enviesada para Delphi, reforce sempre os seguintes padrões nativos FPC:
-- **Interfaces e Assinaturas:** Interfaces devem declarar um GUID (`['{GUID}']`) para correto funcionamento de ARC ou compatibilidade COM. Ao implementar os métodos da interface na classe concreta, **nunca** use a diretiva `override` (a menos que esteja sobrescrevendo um método herdado da classe base).
-- **Generics:** Utilize `specialize TFPGList<T>` (da unit `fgl`) como padrão para listas genéricas, evitando a sintaxe `TList<T>` direta do Delphi.
-- **Bibliotecas Nativas (JSON):** Para operações JSON, utilize a biblioteca nativa `FpJSON` (`jsonparser`, `fpjson`). **Não utilize** `System.JSON` que é exclusivo do Delphi.
-- **Formatação Regional:** Utilize `DefaultFormatSettings` (da unit `sysutils`) no lugar de funções do Windows como `GetLocaleFormatSettings`.
-- **Arquivos de UI:** Reforce o uso apenas de **`.lfm`**. Jamais utilize ou gere referências a `.dfm`.
+Since the AI may be biased towards Delphi, always reinforce the following native FPC patterns:
+- **Interfaces and Signatures:** Interfaces must declare a GUID (`['{GUID}']`) for correct ARC behavior or COM compatibility. When implementing the interface methods in the concrete class, **never** use the `override` directive (unless you are overriding a method inherited from the base class).
+- **Generics:** Use `specialize TFPGList<T>` (from the `fgl` unit) as the standard for generic lists, avoiding Delphi's direct `TList<T>` syntax.
+- **Native Libraries (JSON):** For JSON operations, use the native `FpJSON` library (`jsonparser`, `fpjson`). **Do not use** `System.JSON`, which is Delphi-only.
+- **Regional Formatting:** Use `DefaultFormatSettings` (from the `sysutils` unit) instead of Windows functions such as `GetLocaleFormatSettings`.
+- **UI Files:** Enforce the use of **`.lfm`** only. Never use or generate references to `.dfm`.
 
-## Convenções de Nomenclatura — Pascal Guide
+## Naming Conventions — Pascal Guide
 
-### Regra Geral
+### General Rule
 
-Usar **PascalCase** (InfixCaps) para todos os identificadores. Palavras reservadas sempre em **minúsculas** (`begin`, `end`, `if`, `then`, `else`, `nil`, `string`).
+Use **PascalCase** (InfixCaps) for all identifiers. Reserved words always in **lowercase** (`begin`, `end`, `if`, `then`, `else`, `nil`, `string`).
 
-### Prefixos Obrigatórios
+### Mandatory Prefixes
 
-| Tipo | Prefixo | Exemplo |
+| Type | Prefix | Example |
 |------|---------|---------|
-| Classe | `T` | `TCustomerRepository` |
+| Class | `T` | `TCustomerRepository` |
 | Interface | `I` | `ICustomerRepository` |
 | Exception | `E` | `ECustomerNotFound` |
-| Campo privado | `F` | `FCustomerName` |
-| Parâmetro | `A` | `ACustomerName` |
-| Tipo enumerado | `T` | `TOrderStatus` |
-| Itens de enum | prefixo curto | `osNew`, `osPending`, `osClosed` |
+| Private field | `F` | `FCustomerName` |
+| Parameter | `A` | `ACustomerName` |
+| Enumerated type | `T` | `TOrderStatus` |
+| Enum items | short prefix | `osNew`, `osPending`, `osClosed` |
 
-### Nomenclatura de Units
+### Unit Naming
 
 ```
-NomeProjeto.Camada.Dominio.Funcionalidade.pas
+ProjectName.Layer.Domain.Feature.pas
 ```
 
-Exemplos:
+Examples:
 
-- `MeuApp.Domain.Customer.Entity.pas`
-- `MeuApp.Infra.Customer.Repository.pas`
-- `MeuApp.Application.Customer.Service.pas`
-- `MeuApp.Presentation.Customer.View.pas`
+- `MyApp.Domain.Customer.Entity.pas`
+- `MyApp.Infra.Customer.Repository.pas`
+- `MyApp.Application.Customer.Service.pas`
+- `MyApp.Presentation.Customer.View.pas`
 
-### Nomenclatura de Métodos
+### Method Naming
 
-- Métodos de ação: usar verbos — `Execute`, `CreateOrder`, `ValidateCustomer`
-- Getters: prefixo `Get` — `GetCustomerName`
-- Setters: prefixo `Set` — `SetCustomerName`
-- Funções booleanas: prefixo `Is`, `Has`, `Can` — `IsValid`, `HasPermission`, `CanDelete`
+- Action methods: use verbs — `Execute`, `CreateOrder`, `ValidateCustomer`
+- Getters: `Get` prefix — `GetCustomerName`
+- Setters: `Set` prefix — `SetCustomerName`
+- Boolean functions: `Is`, `Has`, `Can` prefix — `IsValid`, `HasPermission`, `CanDelete`
 
-### Nomenclatura de Testes de Unidade (TDD)
+### Unit Test Naming (TDD)
 
-- Seguir o padrão genérico comportamental em testes FPCUnit ou DUnit: `Action_Condition_ExpectedResult`
-- Exemplo: `ProcessOrder_WithoutStock_RaisesException`, `CalculateTotal_WithDiscount_ReturnsLowerValue`
-- Crie fakes na unit de teste com prefixo `TFake` (ex: `TFakeInventoryRepository`)
+- Follow the generic behavioral pattern in FPCUnit or DUnit tests: `Action_Condition_ExpectedResult`
+- Example: `ProcessOrder_WithoutStock_RaisesException`, `CalculateTotal_WithDiscount_ReturnsLowerValue`
+- Create fakes in the test unit with the `TFake` prefix (e.g. `TFakeInventoryRepository`)
 
-### Nomenclatura de Forms e DataModules
+### Forms and DataModules Naming
 
-- Tipo: `TfrmCustomerEdit`, `TdmDatabase`
-- Variável: `frmCustomerEdit`, `dmDatabase`
-- Unit: `MeuApp.Presentation.Customer.Edit.pas`
+- Type: `TfrmCustomerEdit`, `TdmDatabase`
+- Variable: `frmCustomerEdit`, `dmDatabase`
+- Unit: `MyApp.Presentation.Customer.Edit.pas`
 
-### Componentes em Forms
+### Components in Forms
 
-Usar prefixo de 3 letras indicando o tipo (LCL padrão):
+Use a 3-letter prefix indicating the type (standard LCL):
 
-| Componente | Prefixo | Exemplo |
+| Component | Prefix | Example |
 |-----------|---------|---------|
 | TButton | `btn` | `btnSave` |
 | TEdit | `edt` | `edtName` |
@@ -101,11 +101,11 @@ Usar prefixo de 3 letras indicando o tipo (LCL padrão):
 | TTimer | `tmr` | `tmrRefresh` |
 | TStatusBar | `stb` | `stbMain` |
 
-### Projeto ACBr (Automação Comercial)
+### ACBr Project (Commercial Automation)
 
-| Componente | Prefixo | Exemplo |
+| Component | Prefix | Example |
 |-----------|---------|---------|
-| TACBrNFe | `acbrNFe` | `acbrNFe1` ou `acbrNfeEmissor` |
+| TACBrNFe | `acbrNFe` | `acbrNFe1` or `acbrNfeEmissor` |
 | TACBrCTe | `acbrCte` | `acbrCteMain` |
 | TACBrBoleto | `acbrBoleto` | `acbrBoletoCob` |
 | TACBrTEFD | `acbrTef` | `acbrTefVisa` |
@@ -113,146 +113,147 @@ Usar prefixo de 3 letras indicando o tipo (LCL padrão):
 | TACBrSAT | `acbrSat` | `acbrSatFiscal` |
 | TACBrCEP | `acbrCep` | `acbrCepBusca` |
 
-**Nota ACBr:** Evite prender a UI (LCL) diretamente em eventos interativos do componente. Isole a lógica fiscal.
+**ACBr Note:** Avoid binding the UI (LCL) directly to the component's interactive events. Isolate the fiscal logic.
 
-## Frameworks REST (Horse)
+## REST Frameworks (Horse)
 
 ### Horse Framework
 
-Horse é um framework REST minimalista perfeitamente compatível com FreePascal/Lazarus. Convenções:
+Horse is a minimalist REST framework fully compatible with FreePascal/Lazarus. Conventions:
 
-- **Controller:** Classe com `class procedure RegisterRoutes`
-- **Handler:** `class procedure Nome(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
-- **Middleware:** `procedure Nome(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc)`
-- **Rotas:** Kebab-case, plural — `/api/customers`, `/api/order-items`
-- **JSON:** Usar middleware `Jhonson` para serialização automática com FpJSON
-- **CORS:** Usar middleware `Horse.CORS`
-- **Estrutura:** Controllers separados de Services, Services separados de Repositories
-- **Pacotes:** `boss install horse horse-jhonson horse-cors horse-jwt`
+- **Controller:** Class with `class procedure RegisterRoutes`
+- **Handler:** `class procedure Name(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;` (in FPC, Horse callbacks are plain procedures, so class methods must be `static`)
+- **Middleware:** `procedure Name(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc)`
+- **Compiler mode:** Horse is written for `{$mode delphi}`; use `{$mode delphi}{$H+}` in the units that use Horse
+- **Routes:** Kebab-case, plural — `/api/customers`, `/api/order-items`
+- **JSON:** Use the `Jhonson` middleware for automatic serialization with FpJSON
+- **CORS:** Use the `Horse.CORS` middleware
+- **Structure:** Controllers separated from Services, Services separated from Repositories
+- **Packages:** `boss install horse horse-jhonson horse-cors horse-jwt`
 
-## Frameworks Web Stateful (IntraWeb)
+## Stateful Web Frameworks (IntraWeb)
 
 ### IntraWeb Framework
 
-O IntraWeb suporta a criação de aplicações Web com design tradicional via Object Inspector, focado em stateful components no servidor.
+IntraWeb supports building Web applications with traditional design via the Object Inspector, focused on server-side stateful components.
 
-- **Sessão do Usuário:** Para dados de sessão, NUNCA use variáveis em units globais (var section). Utilize sempre o objeto global `UserSession`.
-- **Formulários Web:** As telas devem derivar de `TIWAppForm` no lugar de classes LCL (`TForm`).
-- **Instanciação LCL Cega:** Não cruze componentes da LCL padrão (como botoes comuns, queries) diretamente na UI sem encapsulamento de sessão (threads colidem requisições). Sempre instancie componentes `TIW` (como `TIWEdit`, `TIWButton`).
+- **User Session:** For session data, NEVER use variables in global units (var section). Always use the global `UserSession` object.
+- **Web Forms:** Screens must derive from `TIWAppForm` instead of LCL classes (`TForm`).
+- **Blind LCL Instantiation:** Do not mix standard LCL components (such as regular buttons, queries) directly in the UI without session encapsulation (threads collide requests). Always instantiate `TIW` components (such as `TIWEdit`, `TIWButton`).
 
-## Banco de Dados Firebird
+## Firebird Database
 
-Firebird é um banco de dados corporativo excelente para uso com Lazarus. Acesso recomendado via **SQLdb** ou **ZeosLib**.
+Firebird is an excellent enterprise database for use with Lazarus. Recommended access via **SQLdb** or **ZeosLib**.
 
-### Regras Essenciais Firebird
+### Essential Firebird Rules
 
-- **Dialect 3 SEMPRE** — Dialect 1 é legado InterBase e causa ambiguidade com `DATE`
-- **CharacterSet UTF8** — obrigatório para suporte correto a acentos na LCL (Lazarus usa UTF-8 nativamente)
-- **Queries parametrizadas** — nunca concatenar strings em SQL
-- **Execução** — Use `ExecSQL` para INSERT/UPDATE/DELETE. Para `RETURNING`, frameworks como Zeos conseguem mapear internamente, ou via stored procedures.
-- **Generators** para auto-increment com triggers `BEFORE INSERT`
-- **Transactions explícitas** para operações compostas (SQLTransaction.Commit/Rollback)
+- **Dialect 3 ALWAYS** — Dialect 1 is InterBase legacy and causes ambiguity with `DATE`
+- **CharacterSet UTF8** — mandatory for correct accent support in the LCL (Lazarus uses UTF-8 natively)
+- **Parameterized queries** — never concatenate strings in SQL
+- **Execution** — Use `ExecSQL` for INSERT/UPDATE/DELETE. For `RETURNING`, frameworks such as Zeos can map it internally, or via stored procedures.
+- **Generators** for auto-increment with `BEFORE INSERT` triggers
+- **Explicit transactions** for compound operations (SQLTransaction.Commit/Rollback)
 
-### Anti-Patterns Firebird
+### Firebird Anti-Patterns
 
-- ❌ `SQLDialect := '1'` — usar SEMPRE `'3'`
-- ❌ Concatenar SQL — usar parâmetros
-- ❌ Ignorar `CharacterSet` — definir `UTF8`
-- ❌ Ignorar transactions — em SQLdb/Zeos tudo roda dentro de uma transaction. Gerencie o Commit.
+- ❌ `SQLDialect := '1'` — ALWAYS use `'3'`
+- ❌ Concatenating SQL — use parameters
+- ❌ Ignoring `CharacterSet` — set `UTF8`
+- ❌ Ignoring transactions — in SQLdb/Zeos everything runs inside a transaction. Manage the Commit.
 
 > **Skills:** `.claude/skills/firebird-database/SKILL.md`, `.gemini/skills/firebird-database/SKILL.md`
 > **Rules:** `.cursor/rules/firebird-patterns.md`
 
-## Banco de Dados PostgreSQL
+## PostgreSQL Database
 
-Acesso via **SQLdb** (driver `PostgreSQL`) ou **ZeosLib** (`postgresql`).
+Access via **SQLdb** (`PostgreSQL` driver) or **ZeosLib** (`postgresql`).
 
-### Regras Essenciais PostgreSQL
+### Essential PostgreSQL Rules
 
-- **IDENTITY em vez de SERIAL** — usar `GENERATED ALWAYS AS IDENTITY` para novos projetos (PG 10+)
-- **UPSERT nativo** — `INSERT ... ON CONFLICT (col) DO UPDATE SET ...`
-- **JSONB** — para dados semi-estruturados, indexável com GIN
+- **IDENTITY instead of SERIAL** — use `GENERATED ALWAYS AS IDENTITY` for new projects (PG 10+)
+- **Native UPSERT** — `INSERT ... ON CONFLICT (col) DO UPDATE SET ...`
+- **JSONB** — for semi-structured data, indexable with GIN
 - **ENUM types** — `CREATE TYPE status AS ENUM ('active', 'inactive')`
 - **PL/pgSQL** — Functions (`RETURNS TABLE` = Selectable), Procedures (`CALL`, PG 11+)
-- **Transactions explícitas** — Suporta `SAVEPOINT` e gerenciamento estrito de commits
-- **Full-Text Search** — `tsvector` + `tsquery` com índice GIN
+- **Explicit transactions** — Supports `SAVEPOINT` and strict commit management
+- **Full-Text Search** — `tsvector` + `tsquery` with GIN index
 
-### Anti-Patterns PostgreSQL
+### PostgreSQL Anti-Patterns
 
-- ❌ Concatenar SQL — usar parâmetros
-- ❌ `SERIAL` em novos projetos — usar `IDENTITY`
-- ❌ `SELECT *` em tabelas grandes — selecionar colunas necessárias
-- ❌ N+1 queries — usar JOIN ou subquery
-- ❌ Guardar JSON como TEXT — usar `JSONB`
+- ❌ Concatenating SQL — use parameters
+- ❌ `SERIAL` in new projects — use `IDENTITY`
+- ❌ `SELECT *` on large tables — select only the needed columns
+- ❌ N+1 queries — use JOIN or subquery
+- ❌ Storing JSON as TEXT — use `JSONB`
 
 > **Skills:** `.claude/skills/postgresql-database/SKILL.md`, `.gemini/skills/postgresql-database/SKILL.md`
 > **Rules:** `.cursor/rules/postgresql-patterns.md`
 
-## Banco de Dados MySQL / MariaDB
+## MySQL / MariaDB Database
 
-Acesso via **SQLdb** (driver `MySQL`) ou **ZeosLib** (`mysql` / `mariadb`).
+Access via **SQLdb** (`MySQL` driver) or **ZeosLib** (`mysql` / `mariadb`).
 
-### Regras Essenciais MySQL
+### Essential MySQL Rules
 
-- **`utf8mb4` SEMPRE** — `utf8` no MySQL só tem 3 bytes. Usar `utf8mb4`
-- **AUTO_INCREMENT + LAST_INSERT_ID()** — Para obter o ID recém-inserido
-- **UPSERT nativo** — `INSERT ... ON DUPLICATE KEY UPDATE`
-- **JSON nativo** — tipo `JSON` com operadores `->>`/`JSON_EXTRACT`
-- **InnoDB SEMPRE** — nunca MyISAM em novos projetos
-- **Transactions explícitas** — Componente Transaction próprio ou configuração de AutoCommit no Zeos
+- **`utf8mb4` ALWAYS** — `utf8` in MySQL only has 3 bytes. Use `utf8mb4`
+- **AUTO_INCREMENT + LAST_INSERT_ID()** — To get the newly inserted ID
+- **Native UPSERT** — `INSERT ... ON DUPLICATE KEY UPDATE`
+- **Native JSON** — `JSON` type with `->>`/`JSON_EXTRACT` operators
+- **InnoDB ALWAYS** — never MyISAM in new projects
+- **Explicit transactions** — Dedicated Transaction component or AutoCommit setting in Zeos
 
-### Anti-Patterns MySQL
+### MySQL Anti-Patterns
 
-- ❌ `utf8` como charset — usar `utf8mb4`
-- ❌ `MyISAM` em novas tabelas — usar `InnoDB`
-- ❌ Concatenar SQL — usar parâmetros
-- ❌ `SELECT *` sem `LIMIT` — paginar resultados
-- ❌ N+1 queries — usar JOIN ou subquery
+- ❌ `utf8` as charset — use `utf8mb4`
+- ❌ `MyISAM` in new tables — use `InnoDB`
+- ❌ Concatenating SQL — use parameters
+- ❌ `SELECT *` without `LIMIT` — paginate results
+- ❌ N+1 queries — use JOIN or subquery
 
 > **Skills:** `.claude/skills/mysql-database/SKILL.md`, `.gemini/skills/mysql-database/SKILL.md`
 > **Rules:** `.cursor/rules/mysql-patterns.md`
 
-## Threads e Multi-Threading
+## Threads and Multi-Threading
 
-Threads são fundamentais para manter a UI responsiva. FreePascal usa a classe base `TThread`.
+Threads are essential to keep the UI responsive. FreePascal uses the `TThread` base class.
 
-### Regra de Ouro
+### Golden Rule
 
-> **NUNCA acesse componentes visuais da LCL diretamente de uma thread secundária.**
-> Use `TThread.Synchronize` (bloqueante) ou `TThread.Queue` (não-bloqueante) para atualizar a interface no Lazarus.
+> **NEVER access LCL visual components directly from a secondary thread.**
+> Use `TThread.Synchronize` (blocking) or `TThread.Queue` (non-blocking) to update the interface in Lazarus.
 
-### Abordagens de Threading
+### Threading Approaches
 
-| Abordagem | Quando Usar |
+| Approach | When to Use |
 |-----------|-------------|
-| `TThread` (herança) | Forma mais flexível e tradicional no FPC |
-| `TThread.Execute` | Código que deve rodar fora da thread principal |
-| `SyncObjs` unit | Para `TCriticalSection` e primitivas de sincronização |
+| `TThread` (inheritance) | Most flexible and traditional way in FPC |
+| `TThread.Execute` | Code that must run outside the main thread |
+| `SyncObjs` unit | For `TCriticalSection` and synchronization primitives |
 
 ### Thread-Safety
 
-- **`TCriticalSection`** — Seção crítica clássica (`Enter`/`Leave` SEMPRE no `finally`)
-- **`InterlockedIncrement`** — Operações atômicas nativas e rápidas
-- **`TThreadList`** — Lista thread-safe com `LockList`/`UnlockList`
+- **`TCriticalSection`** — Classic critical section (`Enter`/`Leave` ALWAYS in `finally`)
+- **`InterlockedIncrement`** — Fast native atomic operations
+- **`TThreadList`** — Thread-safe list with `LockList`/`UnlockList`
 
-### Anti-Patterns de Threading
+### Threading Anti-Patterns
 
-- ❌ Acessar LCL diretamente de thread secundária
-- ❌ `Sleep()` na main thread (congela a UI do Lazarus)
-- ❌ Acessar variáveis compartilhadas sem lock
-- ❌ `TCriticalSection.Leave` fora de `finally`
+- ❌ Accessing the LCL directly from a secondary thread
+- ❌ `Sleep()` in the main thread (freezes the Lazarus UI)
+- ❌ Accessing shared variables without a lock
+- ❌ `TCriticalSection.Leave` outside of `finally`
 
 > **Skills:** `.claude/skills/threading/SKILL.md`, `.gemini/skills/threading/SKILL.md`
 > **Rules:** `.cursor/rules/threading-patterns.md`
 
-## Princípios SOLID em FreePascal
+## SOLID Principles in FreePascal
 
 ### S — Single Responsibility Principle (SRP)
 
-Cada unit e cada classe deve ter **uma única responsabilidade**:
+Each unit and each class must have **a single responsibility**:
 
 ```pascal
-// ✅ BOM — responsabilidades separadas
+// ✅ GOOD — separate responsibilities
 TCustomerValidator = class
   function Validate(ACustomer: TCustomer): Boolean;
 end;
@@ -265,7 +266,7 @@ end;
 
 ### O — Open/Closed Principle (OCP)
 
-Classes devem ser **abertas para extensão**, fechadas para modificação. Use herança e interfaces:
+Classes must be **open for extension**, closed for modification. Use inheritance and interfaces:
 
 ```pascal
 type
@@ -281,23 +282,23 @@ type
 
 ### L — Liskov Substitution Principle (LSP)
 
-Subtipos devem ser substituíveis pelo tipo base sem quebrar o comportamento:
+Subtypes must be substitutable for the base type without breaking behavior:
 
 ```pascal
-// ✅ BOM — qualquer ICustomerRepository funciona
+// ✅ GOOD — any ICustomerRepository works
 procedure TCustomerService.LoadCustomer(ARepo: ICustomerRepository);
 begin
-  // funciona com TSQLdbCustomerRepo, TMemoryCustomerRepo, TMockCustomerRepo
+  // works with TSQLdbCustomerRepo, TMemoryCustomerRepo, TMockCustomerRepo
   FCustomer := ARepo.FindById(FCustomerId);
 end;
 ```
 
 ### I — Interface Segregation Principle (ISP)
 
-Interfaces pequenas e coesas:
+Small, cohesive interfaces:
 
 ```pascal
-// ✅ BOM — interfaces segregadas
+// ✅ GOOD — segregated interfaces
 type
   IReadableRepository = interface
   ['{GUID-HERE}']
@@ -313,7 +314,7 @@ type
 
 ### D — Dependency Inversion Principle (DIP)
 
-Dependa de **abstrações** (interfaces), não de implementações concretas:
+Depend on **abstractions** (interfaces), not on concrete implementations:
 
 ```pascal
 type
@@ -325,23 +326,23 @@ type
   end;
 ```
 
-## Clean Code — Regras Essenciais
+## Clean Code — Essential Rules
 
-### 1. Métodos Curtos
+### 1. Short Methods
 
-- Máximo **20 linhas** por método.
+- Maximum **20 lines** per method.
 
-### 2. Nomes Auto-Descritivos
+### 2. Self-Descriptive Names
 
 ```pascal
-// ❌ RUIM
+// ❌ BAD
 procedure Proc1(S: string; N: Integer);
 
-// ✅ BOM
+// ✅ GOOD
 procedure SendNotificationEmail(const ARecipientEmail: string; ATemplateId: Integer);
 ```
 
-### 3. Evitar Números Mágicos
+### 3. Avoid Magic Numbers
 
 ```pascal
 const
@@ -357,50 +358,50 @@ begin
   if not Assigned(AOrder) then
     raise Exception.Create('AOrder cannot be nil');
   
-  // lógica principal sem grande indentação
+  // main logic without deep indentation
 end;
 ```
 
-### 5. Try/Except Focado e Tipado
+### 5. Focused and Typed Try/Except
 
 ```pascal
 try
   PerformCriticalAction;
 except
   on E: EDatabaseError do
-    raise Exception.Create('Falha de DB: ' + E.Message);
+    raise Exception.Create('DB failure: ' + E.Message);
   on E: Exception do
   begin
-    Logger.LogError('Erro genérico', E);
+    Logger.LogError('Generic error', E);
     raise; 
   end;
 end;
 ```
 
-## Padrões de Projeto Recomendados
+## Recommended Design Patterns
 
-| Padrão | Uso em FreePascal |
+| Pattern | Use in FreePascal |
 |--------|-------------------|
-| **Repository** | Abstrai acesso a dados via interface (SQLdb, Zeos, etc.) |
-| **Service** | Contém lógica de negócio orquestrando repositories e outros services |
-| **Factory** | Cria instâncias de objetos complexos ou com dependências |
-| **Observer** | Usar events ou interfaces para desacoplar notificações |
+| **Repository** | Abstracts data access via an interface (SQLdb, Zeos, etc.) |
+| **Service** | Contains business logic orchestrating repositories and other services |
+| **Factory** | Creates instances of complex objects or objects with dependencies |
+| **Observer** | Use events or interfaces to decouple notifications |
 
-## Anti-Patterns a Evitar
+## Anti-Patterns to Avoid
 
 - ❌ **God class / God unit** 
-- ❌ **Acoplamento direto a forms** — lógica de negócio em `OnClick` de botões
-- ❌ **Uses circular** 
-- ❌ **Variáveis globais** 
-- ❌ **Strings hardcoded** — usar `resourcestring`
-- ❌ **`with` statement** — evitar `with` pois reduz legibilidade e dificulta debug
+- ❌ **Direct coupling to forms** — business logic in button `OnClick` handlers
+- ❌ **Circular uses** 
+- ❌ **Global variables** 
+- ❌ **Hardcoded strings** — use `resourcestring`
+- ❌ **`with` statement** — avoid `with` as it reduces readability and makes debugging harder
 
-## Gerenciamento de Memória (Crítico)
+## Memory Management (Critical)
 
-- **Blocos Vigiados:** Toda vez que instanciar um `TObject` diretamente, siga com um `try..finally` caso a liberação ocorra no mesmo escopo local.
+- **Guarded Blocks:** Whenever you instantiate a `TObject` directly, follow it with a `try..finally` if it is released within the same local scope.
 
 ```pascal
-// ✅ O Padrão Ouro para Objetos Descartáveis locais no FPC
+// ✅ The Gold Standard for local disposable objects in FPC
 var LList: TStringList;
 begin
   LList := TStringList.Create;
@@ -411,42 +412,42 @@ begin
   end;
 end;
 
-// ✅ Objetos com dono (Owner) - Componentes LCL
-TMyComponent := TMyComponent.Create(Self); // Owner assume liberação
+// ✅ Objects with an Owner - LCL Components
+LComponent := TMyComponent.Create(Self); // Owner takes care of freeing
 
-// ✅ Interfaces garantem ARC automático
+// ✅ Interfaces guarantee automatic ARC
 var LService: IMyService;
 begin
   LService := TMyService.Create; 
   LService.DoSomething;
-  // Memória é limpa automaticamente
+  // Memory is cleaned up automatically
 end;
 ```
 
-## Documentação
+## Documentation
 
-- Usar **PasDoc** ou **XMLDoc** simplificado para métodos públicos:
+- Use **PasDoc** or simplified **XMLDoc** for public methods:
 
 ```pascal
 /// <summary>
-///   Localiza um cliente pelo CPF informado.
+///   Finds a customer by the given CPF.
 /// </summary>
 function FindByCpf(const ACpf: string): TCustomer;
 ```
 
-- Comentários em **português** para projetos focados no Brasil.
+- Comments in **English**, for consistency across an international codebase.
 
-## Estrutura de Camadas (Arquitetura)
+## Layer Structure (Architecture)
 
 ```
 src/
-├── Domain/           ← Entidades, Value Objects, Interfaces de repositório
+├── Domain/           ← Entities, Value Objects, Repository interfaces
 ├── Application/      ← Services, Use Cases, DTOs
-├── Infrastructure/   ← Implementações (SQLdb, Zeos), APIs externas
+├── Infrastructure/   ← Implementations (SQLdb, Zeos), external APIs
 └── Presentation/     ← Forms (LCL), ViewModels
 tests/
-└── Unit/             ← Projetos FPCUnit isolados
+└── Unit/             ← Isolated FPCUnit projects
 ```
 
-> **Regra de dependência:** `Presentation → Application → Domain ← Infrastructure`
-> O Domain **nunca** depende de outras camadas. Os `tests` dependem de `Application` e `Domain` mas injetam implementações mock/fake da `Infrastructure`.
+> **Dependency rule:** `Presentation → Application → Domain ← Infrastructure`
+> The Domain **never** depends on other layers. `tests` depend on `Application` and `Domain` but inject mock/fake implementations of `Infrastructure`.

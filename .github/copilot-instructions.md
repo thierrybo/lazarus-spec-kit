@@ -1,63 +1,63 @@
-# GitHub Copilot — Instruções para Projetos FreePascal/Lazarus
+# GitHub Copilot — Instructions for FreePascal/Lazarus Projects
 
-## Contexto
+## Context
 
-Este é um projeto **FreePascal/Lazarus (Object Pascal)** que segue princípios SOLID, clean code e o Object Pascal Style Guide. Consulte `AGENTS.md` na raiz do projeto para a referência completa de convenções.
+This is a **FreePascal/Lazarus (Object Pascal)** project that follows SOLID principles, clean code and the Object Pascal Style Guide. See `AGENTS.md` at the project root for the full conventions reference.
 
-## Diretrizes Gerais
+## General Guidelines
 
-1. **Sempre gere código em Object Pascal** (FreePascal/Lazarus) salvo quando explicitamente solicitado em outra linguagem.
-2. **Use PascalCase** para todos os identificadores. Palavras reservadas em minúsculas (ex: `begin`, `end`, `class`).
-3. **Respeite os prefixos** da convenção Pascal: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (campos privados), `A` (parâmetros), `L` (variáveis locais).
-4. **Prefira interfaces** a classes concretas para dependências, garantindo isolamento.
-5. **Use constructor injection** para injeção de dependência.
-6. **Nunca coloque lógica de negócio em event handlers** de forms LCL (`OnClick`, `OnChange`, etc.). Delegue para services ou controllers.
-7. **Padrões FPC/Lazarus vs Delphi:** Use `.lfm` (não `.dfm`), `specialize TFPGList<T>` (unit `fgl`), `FpJSON` (não `System.JSON`), `DefaultFormatSettings`, e garanta que interfaces tenham GUID sem usar `override` em suas implementações.
+1. **Always generate code in Object Pascal** (FreePascal/Lazarus) unless another language is explicitly requested.
+2. **Use PascalCase** for all identifiers. Reserved words in lowercase (e.g. `begin`, `end`, `class`).
+3. **Respect the prefixes** of the Pascal convention: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (private fields), `A` (parameters), `L` (local variables).
+4. **Prefer interfaces** over concrete classes for dependencies, ensuring isolation.
+5. **Use constructor injection** for dependency injection.
+6. **Never put business logic in LCL form event handlers** (`OnClick`, `OnChange`, etc.). Delegate to services or controllers.
+7. **FPC/Lazarus vs Delphi patterns:** Use `.lfm` (not `.dfm`), `specialize TFPGList<T>` (`fgl` unit), `FpJSON` (not `System.JSON`), `DefaultFormatSettings`, and make sure interfaces have a GUID without using `override` in their implementations.
 
-## Estilo de Código
+## Code Style
 
-### Indentação e Formatação
-- Indentação: **2 espaços** (sem tabs)
-- `begin` na **mesma linha** de `if`, `for`, `while`, `with` quando em bloco único
-- Limite de **120 caracteres** por linha
-- `begin` em **nova linha** para a implementação de métodos.
+### Indentation and Formatting
+- Indentation: **2 spaces** (no tabs)
+- `begin` on the **same line** as `if`, `for`, `while`, `with` for a single block
+- Limit of **120 characters** per line
+- `begin` on a **new line** for method implementations.
 
-### Seções de Unit
-Ordenar seções da unit conforme:
+### Unit Sections
+Order the unit sections as follows:
 ```pascal
-unit Nome;
+unit Name;
 
 interface
 
 uses
   { RTL/LCL units },
-  { Units do projeto };
+  { Project units };
 
 type
-  { Enums e Records }
+  { Enums and Records }
   { Interfaces }
   { Classes }
 
 implementation
 
 uses
-  { Units adicionais exclusivas de implementação };
+  { Additional implementation-only units };
 
-{ Implementações }
+{ Implementations }
 
 end.
 ```
 
-### Declaração de Variáveis
-A declarar variáveis, agrupe-as no início do bloco de implementação (FreePascal padrão):
+### Variable Declaration
+When declaring variables, group them at the start of the implementation block (standard FreePascal):
 ```pascal
 var
   LCustomer: TCustomer;
   LCount: Integer;
 begin
-  LCustomer := TCustomer.Create('João');
+  LCustomer := TCustomer.Create('John');
   try
-    // lógica
+    // logic
   finally
     LCustomer.Free;
   end;
@@ -66,74 +66,74 @@ end;
 
 ## Error Handling
 
-- Use **exceptions específicas** (criar classes de exception por domínio):
+- Use **specific exceptions** (create exception classes per domain):
   ```pascal
   EBusinessRuleException = class(Exception);
   EEntityNotFoundException = class(Exception);
   ```
-- **Guard clauses** no início do método em vez de nesting (indentação) profunda.
-- **Try/finally** para gerenciamento de memória imperativo.
-- **Try/except** apenas para tratamento real de erros focados (ex: `on E: EDatabaseError do`), nunca para fluxo de controle.
+- **Guard clauses** at the start of the method instead of deep nesting (indentation).
+- **Try/finally** for imperative memory management.
+- **Try/except** only for real, focused error handling (e.g. `on E: EDatabaseError do`), never for control flow.
 
-## Documentação
+## Documentation
 
-- Gerar **PasDoc / XMLDoc** para métodos e propriedades públicas da camada de Domínio.
-- Comentários em **português** para projetos brasileiros.
-- Não comente o óbvio.
+- Generate **PasDoc / XMLDoc** for public methods and properties of the Domain layer.
+- Comments in **English**, for consistency across an international codebase.
+- Do not comment the obvious.
 
-## Padrões de Projeto
+## Design Patterns
 
-Ao criar novas funcionalidades, siga a arquitetura em camadas:
-- **Domain:** Entidades, Value Objects, Interfaces contratuais.
+When creating new features, follow the layered architecture:
+- **Domain:** Entities, Value Objects, contract Interfaces.
 - **Application:** Services, Use Cases, DTOs.
-- **Infrastructure:** Repositories (SQLdb/Zeos), APIs externas.
-- **Presentation:** Forms nativos LCL ou Web (IntraWeb).
+- **Infrastructure:** Repositories (SQLdb/Zeos), external APIs.
+- **Presentation:** Native LCL or Web (IntraWeb) forms.
 
-## O que NÃO gerar
+## What NOT to generate
 
-- ❌ Não use `with` statement.
-- ❌ Não crie variáveis globais ou Units globais sem proteção de thread.
-- ❌ Não use números mágicos — declare constantes declarativas (`const`).
-- ❌ Não faça catch genérico (`except on E: Exception do ShowMessage`). Use tratamentos tipados.
-- ❌ Não misture acesso direto ao banco (queries) com UI.
-- ❌ Não ignore o `Free` de objetos com tempo de vida local (use try..finally obrigatório).
+- ❌ Do not use the `with` statement.
+- ❌ Do not create global variables or global Units without thread protection.
+- ❌ Do not use magic numbers — declare named constants (`const`).
+- ❌ Do not use a generic catch (`except on E: Exception do ShowMessage`). Use typed handling.
+- ❌ Do not mix direct database access (queries) with the UI.
+- ❌ Do not skip `Free` on objects with a local lifetime (try..finally is mandatory).
 
-## Frameworks e Ferramentas
+## Frameworks and Tools
 
 ### Horse (REST)
-- Controller: declara `class procedure RegisterRoutes`
-- Middleware comum: `THorse.Use(Jhonson)` para serialização JSON
-- Rotas: pluralizadas e em kebab-case (`/api/order-items`).
-- Delegar a regra para Services.
+- Controller: declares `class procedure RegisterRoutes`
+- Common middleware: `THorse.Use(Jhonson)` for JSON serialization
+- Routes: pluralized and in kebab-case (`/api/order-items`).
+- Delegate the rules to Services.
 
-### IntraWeb (Web Stateful)
-- Jamais declare dados dinâmicos em `var` global da unit do AppForm. Utilize `UserSession`.
-- Formulários devem herdar de `TIWAppForm` no lugar de `TForm` (LCL puro).
-- Evite código da LCL Clássica bloqueante, como `ShowMessage()` padrão.
-- Ao instanciar queries em runtime, isole seu escopo da thread vinculada à requisição, para evitar colisões entre sessões simultâneas.
+### IntraWeb (Stateful Web)
+- Never declare dynamic data in the global `var` of the AppForm unit. Use `UserSession`.
+- Forms must inherit from `TIWAppForm` instead of `TForm` (pure LCL).
+- Avoid blocking Classic LCL code, such as the standard `ShowMessage()`.
+- When instantiating queries at runtime, isolate their scope to the thread bound to the request, to avoid collisions between concurrent sessions.
 
-### Projeto ACBr (Automação Comercial)
-- Isolar a lógica fiscal em classes de Serviço (ex: `TNFeService`) para não prender a UI LCL diretamente aos loops complexos e callbacks do componente.
-- Lembre-se de liberar instâncias criadas em runtime na mesma thread local de emissão.
+### ACBr Project (Commercial Automation)
+- Isolate the fiscal logic in Service classes (e.g. `TNFeService`) so the LCL UI is not tied directly to the component's complex loops and callbacks.
+- Remember to free instances created at runtime in the same local issuing thread.
 
-### SQLdb / Zeos (Banco de Dados)
-- Prefira queries parametrizadas (nunca concatene input de usuário no SQL).
-- Gerencie as **Transactions explícitas** (`Commit` / `Rollback`) nas operações de negócio complexas.
-- Ao usar **Firebird**: Dialect 3, charset UTF8.
-- Ao usar **PostgreSQL**: IDENTITY para chaves e JSONB nativo para dados semi-estruturados, UPSERT nativo suportado.
-- Ao usar **MySQL / MariaDB**: charset `utf8mb4` e engine `InnoDB`. N+1 queries devem ser evitadas.
+### SQLdb / Zeos (Database)
+- Prefer parameterized queries (never concatenate user input into SQL).
+- Manage **explicit Transactions** (`Commit` / `Rollback`) in complex business operations.
+- When using **Firebird**: Dialect 3, UTF8 charset.
+- When using **PostgreSQL**: IDENTITY for keys and native JSONB for semi-structured data; native UPSERT supported.
+- When using **MySQL / MariaDB**: `utf8mb4` charset and `InnoDB` engine. N+1 queries must be avoided.
 
 ---
 
-## 🧵 Threads e Multi-Threading no Lazarus
+## 🧵 Threads and Multi-Threading in Lazarus
 
-- **Regra de Ouro:** NUNCA acessar de forma cega componentes visualmente visíveis na LCL fora da thread principal.
-- Use `TThread.Queue` (não-bloqueante) ou `TThread.Synchronize` (bloqueante) na thread background param interagir com os Forms.
-- Proteja instâncias compartilhadas usando primitivas como `TCriticalSection` (Enter na Try/Leave obrigatoriamente no Finally).
-- Não crie polling baseando-se em `Sleep()` excessivo dentro da main thread (isso congela completamente a UI do Lazarus).
+- **Golden Rule:** NEVER blindly access visible LCL components outside the main thread.
+- Use `TThread.Queue` (non-blocking) or `TThread.Synchronize` (blocking) in the background thread to interact with the Forms.
+- Protect shared instances using primitives such as `TCriticalSection` (Enter in the Try / Leave mandatory in the Finally).
+- Do not build polling based on excessive `Sleep()` inside the main thread (it completely freezes the Lazarus UI).
 
-## 🛑 Gerenciamento de Memória Nativo
+## 🛑 Native Memory Management
 
-- Em Object Pascal todo `TObject` instanciado livremente deve ser limpo. A palavra-chave `try` deve abrir logo após o `Create`. 
-- Repassar instâncias recém-criadas direto para procedures (`Process(TObjeto.Create)`) provoca vazamento de memória silencioso. Instancie em variável local, abra o try/finally, e passe a variável (`Process(VarLoc)`).
-- As instâncias com escopo de gestão ARC (onde se herda e acessa vias `IInterface`) são isentas de cleanup manual (Free), servindo como excelentes aliadas em Injeção de Dependências.
+- In Object Pascal every freely instantiated `TObject` must be cleaned up. The `try` keyword must open right after the `Create`. 
+- Passing newly created instances directly to procedures (`Process(TObjeto.Create)`) causes a silent memory leak. Instantiate into a local variable, open the try/finally, and pass the variable (`Process(VarLoc)`).
+- Instances under ARC management (inherited from and accessed via `IInterface`) are exempt from manual cleanup (Free), making them excellent allies for Dependency Injection.

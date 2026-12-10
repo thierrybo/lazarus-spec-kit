@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**Um ecossistema opinativo de regras, *skills* e *steerings* para elevar o desenvolvimento FreePascal e Lazarus ao patamar state-of-the-art com Inteligência Artificial.**
+**An opinionated ecosystem of rules, *skills* and *steerings* to take FreePascal and Lazarus development to a state-of-the-art level with Artificial Intelligence.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Lazarus](https://img.shields.io/badge/Lazarus-Object%20Pascal-red?logo=lazarus)](https://www.lazarus-ide.org/)
@@ -14,103 +14,103 @@
 
 </div>
 
-## Patrocínio
+## Sponsorship
 
-**Componentes Delphi/Lazarus**
+**Delphi/Lazarus Components**
 <www.inovefast.com.br>
 
-Integrações com plataformas de pagamento e serviços (Asaas, MercadoPago, Cielo, PagSeguro, D4sign, Webstore, MelhorEnvio, Groq )
+Integrations with payment platforms and services (Asaas, MercadoPago, Cielo, PagSeguro, D4sign, Webstore, MelhorEnvio, Groq )
 
 **i9DBTools**
 <www.inovefast.com.br/i9dbTools/>
-Gerencie MySQL, PostgreSQL, Firebird e SQLite em um só lugar, com IA para gerar e explicar SQL em linguagem natural, otimizar queries e criar dados fake brasileiros em segundos.
+Manage MySQL, PostgreSQL, Firebird and SQLite in one place, with AI to generate and explain SQL in natural language, optimize queries and create Brazilian fake data in seconds.
 
-## 📋 Índice
+## 📋 Table of Contents
 
-- [O que é este projeto?](#-o-que-é-este-projeto)
-- [Por que usar?](#-por-que-usar)
-- [Ferramentas de IA Suportadas](#-ferramentas-de-ia-suportadas)
-- [Política de Ignore (IA)](#-política-de-ignore-ia)
-- [Principais Diretrizes](#-principais-diretrizes-ensinadas-à-ia)
-- [Frameworks Suportados](#️-frameworks-e-bibliotecas-suportados)
-- [Estrutura do Kit](#-estrutura-do-kit)
+- [What is this project?](#-what-is-this-project)
+- [Why use it?](#-why-use-it)
+- [Supported AI Tools](#-supported-ai-tools)
+- [Ignore Policy (AI)](#-ignore-policy-ai)
+- [Main Guidelines](#-main-guidelines-taught-to-the-ai)
+- [Supported Frameworks](#️-supported-frameworks-and-libraries)
+- [Kit Structure](#-kit-structure)
 - [Quick Start](#-quick-start)
-- [Exemplos de Código](#-exemplos-de-boas-práticas)
-- [Contribuições](#-contribuições)
+- [Code Examples](#-best-practice-examples)
+- [Contributions](#-contributions)
 
 ---
 
-## 💡 O que é este projeto?
+## 💡 What is this project?
 
-O **FreePascal Lazarus AI Spec-Kit** não é um framework de código — é um conjunto de **diretrizes de comportamento** para sua IA favorita. Ele "ensina" o assistente a escrever código FreePascal:
+The **FreePascal Lazarus AI Spec-Kit** is not a code framework — it is a set of **behavioral guidelines** for your favorite AI. It "teaches" the assistant to write FreePascal code that is:
 
-- ✅ **Limpo** — sem *god classes*, sem lógica de negócio em `OnClick`
-- ✅ **Seguro** — zero *memory leaks* com formatação explícita em blocos `try..finally` e ARC nativo via Interfaces
-- ✅ **Testável** — TDD com FPCUnit / DUnit, Fakes via interface, sem banco real nos testes
-- ✅ **Arquitetado** — SOLID, DDD, Repository/Service Pattern e *clean architecture*
+- ✅ **Clean** — no *god classes*, no business logic in `OnClick`
+- ✅ **Safe** — zero *memory leaks* with explicit formatting in `try..finally` blocks and native ARC via Interfaces
+- ✅ **Testable** — TDD with FPCUnit / DUnit, Fakes via interface, no real database in tests
+- ✅ **Well-architected** — SOLID, DDD, Repository/Service Pattern and *clean architecture*
 
-> Diga adeus à IA que mistura acesso a banco com a camada de apresentação, esquece o `try..finally` ou ignora Injeção de Dependência.
+> Say goodbye to the AI that mixes database access with the presentation layer, forgets `try..finally` or ignores Dependency Injection.
 
 ---
 
-## 🤔 Por que usar?
+## 🤔 Why use it?
 
-| Sem o Spec-Kit | Com o Spec-Kit |
+| Without the Spec-Kit | With the Spec-Kit |
 |---|---|
-| IA gera código com lógica no `OnClick` | IA isola camadas corretamente |
-| `TStringList.Create` sem `try..finally` | Padrão ouro de memória aplicado sempre |
-| Testes acoplados ao banco real | Fakes via interface, testes rápidos e isolados |
-| Nomenclatura inconsistente | `A`-params, `F`-fields, `T`-types, verbos nos métodos |
-| `with` statement e variáveis globais | Code smells bloqueados proativamente |
+| AI generates code with logic in `OnClick` | AI isolates layers correctly |
+| `TStringList.Create` without `try..finally` | Gold-standard memory pattern always applied |
+| Tests coupled to the real database | Fakes via interface, fast and isolated tests |
+| Inconsistent naming | `A`-params, `F`-fields, `T`-types, verbs in methods |
+| `with` statement and global variables | Code smells proactively blocked |
 
 ---
 
-## 🤖 Ferramentas de IA Suportadas
+## 🤖 Supported AI Tools
 
-| Ferramenta | Arquivo de Configuração | Como Funciona |
+| Tool | Configuration File | How It Works |
 |---|---|---|
-| **GitHub Copilot** | `.github/copilot-instructions.md` | Pre-prompt injetado no Workspace/Chat |
-| **Cursor** | `.cursor/rules/*.md` | Rules carregadas por contexto |
-| **Claude** | `.claude/skills/*/SKILL.md` | Skills modulares, prontas para empacotar e subir no Claude |
-| **Google Gemini / Antigravity** | `.gemini/skills/*/SKILL.md` | Skills modulares por domínio |
-| **Kiro AI** | `.kiro/steering/*.md` | Restrições de stack e arquitetura |
-| **Qualquer IA** | `AGENTS.md` | Regras universais (raiz do projeto) |
+| **GitHub Copilot** | `.github/copilot-instructions.md` | Pre-prompt injected into Workspace/Chat |
+| **Cursor** | `.cursor/rules/*.md` | Rules loaded by context |
+| **Claude** | `.claude/skills/*/SKILL.md` | Modular skills, ready to package and upload to Claude |
+| **Google Gemini / Antigravity** | `.gemini/skills/*/SKILL.md` | Modular skills per domain |
+| **Kiro AI** | `.kiro/steering/*.md` | Stack and architecture constraints |
+| **Any AI** | `AGENTS.md` | Universal rules (project root) |
 
-> **Padrão adotado para skills:** provedores baseados em skills usam a mesma convenção de diretório no projeto: `.provider/skills/<skill-slug>/SKILL.md`. No caso do Claude, cada pasta em `.claude/skills/` pode ser empacotada individualmente para upload.
+> **Convention adopted for skills:** skill-based providers use the same directory convention in the project: `.provider/skills/<skill-slug>/SKILL.md`. In Claude's case, each folder in `.claude/skills/` can be packaged individually for upload.
 
 ---
 
-## 🧹 Política de Ignore (IA)
+## 🧹 Ignore Policy (AI)
 
-O projeto aplica uma política explícita de redução de contexto para melhorar segurança, performance e precisão das respostas dos agentes.
+The project applies an explicit context-reduction policy to improve the security, performance and accuracy of agent responses.
 
-Escopo atual excluído do contexto padrão de IA:
+Scope currently excluded from the default AI context:
 
 - `doc/`
 - `examples/`
 
-Configurações usadas no repositório:
+Configurations used in the repository:
 
-- `.gitignore` (base comum)
-- `.cursorignore` e `.cursorindexingignore` (Cursor)
+- `.gitignore` (common base)
+- `.cursorignore` and `.cursorindexingignore` (Cursor)
 - `.geminiignore` (Gemini CLI)
-- `.claude/settings.json` com `permissions.deny` (Claude Code)
-- `.vscode/settings.json` com `files.exclude` e `search.exclude` (VS Code/Copilot Chat)
+- `.claude/settings.json` with `permissions.deny` (Claude Code)
+- `.vscode/settings.json` with `files.exclude` and `search.exclude` (VS Code/Copilot Chat)
 
-Documentação completa e rationale:
+Full documentation and rationale:
 
-- `doc/tutorial-usando-ia-com-spec-kit.md` (seção: **1.1 Política de Ignore (Segurança e Performance)**)
+- `doc/tutorial-usando-ia-com-spec-kit.md` (section: **1.1 Ignore Policy (Security and Performance)**)
 
 ---
 
-## 🌟 Principais Diretrizes Ensinadas à IA
+## 🌟 Main Guidelines Taught to the AI
 
-### 🧠 Memory Management Zero-Leak
+### 🧠 Zero-Leak Memory Management
 
-A IA obriga o padrão: todo `.Create` sem *Owner* exige `try..finally` na linha **imediatamente** subsequente. Também ensina o uso de **Interfaces** (ARC) para *Garbage Collection* nativa — sem `Free` manual.
+The AI enforces the pattern: every `.Create` without an *Owner* requires `try..finally` on the **immediately** following line. It also teaches the use of **Interfaces** (ARC) for native *Garbage Collection* — no manual `Free`.
 
 ```pascal
-// ✅ Padrão Ouro — gerado SEMPRE pela IA com o Spec-Kit
+// ✅ Gold Standard — ALWAYS generated by the AI with the Spec-Kit
 var LList: TStringList;
 begin
   LList := TStringList.Create;
@@ -122,31 +122,35 @@ begin
 end;
 ```
 
-### 🧪 TDD com FPCUnit
+### 🧪 TDD with FPCUnit
 
-Fluxo *Red-Green-Refactor* com Fakes isolados por interface. Sem acoplamento ao banco de dados nos testes.
+*Red-Green-Refactor* workflow with Fakes isolated by interface. No coupling to the database in tests.
 
 ```pascal
-[Test]
-procedure ProcessOrder_WithoutStock_RaisesException;
+{ FPCUnit: tests are published methods of a TTestCase descendant.
+  FPC 3.2 has no anonymous methods, so the code that must raise
+  is a method of the test class, passed with @. }
+procedure TOrderServiceTest.ProcessEmptyOrder;
 begin
-  AssertException(
-    EInvalidOrderException,
-    procedure begin FSut.Process(FEmptyOrder); end
-  );
+  FSut.Process(FEmptyOrder);
+end;
+
+procedure TOrderServiceTest.ProcessOrder_WithoutStock_RaisesException;
+begin
+  AssertException(EInvalidOrderException, @ProcessEmptyOrder);
 end;
 ```
 
-### 🏛️ SOLID e DDD
+### 🏛️ SOLID and DDD
 
-- **S** — Uma classe, uma responsabilidade. `TCustomerValidator` não salva no banco.
-- **O** — Extensão via interfaces, sem modificar código existente.
-- **L** — Herança só com contrato claro. Interfaces preferidas.
-- **I** — Interfaces pequenas e específicas. Evite interfaces gigantes.
-- **D** — Injeção de dependência no construtor, nunca instâncias concretas hardcoded.
+- **S** — One class, one responsibility. `TCustomerValidator` does not save to the database.
+- **O** — Extension via interfaces, without modifying existing code.
+- **L** — Inheritance only with a clear contract. Interfaces preferred.
+- **I** — Small, specific interfaces. Avoid giant interfaces.
+- **D** — Dependency injection in the constructor, never hardcoded concrete instances.
 
 ```pascal
-// ✅ DIP na prática
+// ✅ DIP in practice
 constructor TOrderService.Create(
   ARepo: IOrderRepository;
   ANotifier: INotificationService);
@@ -159,194 +163,204 @@ end;
 
 ### 📖 Clean Code — Pascal Guide
 
-Nomenclaturas consistentes e obrigatórias:
+Consistent and mandatory naming conventions:
 
-| Categoria | Convenção | Exemplo |
+| Category | Convention | Example |
 |---|---|---|
-| Parâmetros | Prefixo `A` | `ACustomerName` |
-| Campos privados | Prefixo `F` | `FCustomerName` |
-| Variáveis locais | Prefixo `L` | `LCustomer` |
-| Classes | Prefixo `T` | `TCustomerService` |
-| Interfaces | Prefixo `I` | `ICustomerRepository` |
-| Exceções | Prefixo `E` | `ECustomerNotFound` |
+| Parameters | Prefix `A` | `ACustomerName` |
+| Private fields | Prefix `F` | `FCustomerName` |
+| Local variables | Prefix `L` | `LCustomer` |
+| Classes | Prefix `T` | `TCustomerService` |
+| Interfaces | Prefix `I` | `ICustomerRepository` |
+| Exceptions | Prefix `E` | `ECustomerNotFound` |
 
 ---
 
-## 🛠️ Frameworks e Bibliotecas Suportados
+## 🛠️ Supported Frameworks and Libraries
 
-| Framework | Domínio | Regras Incluídas |
+| Framework | Domain | Included Rules |
 |---|---|---|
-| **IntraWeb** | Web Stateful | TIWAppForm, UserSession isolation, Memory Management |
-| **Horse** | REST APIs Minimalistas | Estrutura Controller/Service/Repository, middleware |
-| **ACBr** | Automação Comercial (NFe, CF-e, Boleto) | Isolamento fiscal, sem cruzar com UI (LCL) |
-| **Firebird Database** | Banco de Dados Corporativo | Conexão SQLdb/Zeos, PSQL, generators, transactions |
-| **PostgreSQL Database** | Banco de Dados Moderno | Conexão SQLdb/Zeos, UPSERT, JSONB, Full-Text Search, PL/pgSQL |
-| **MySQL / MariaDB** | Banco de Dados Popular | Conexão SQLdb/Zeos, AUTO_INCREMENT, UPSERT, JSON, FULLTEXT |
-| **FPCUnit / DUnit** | Testes Unitários | Red-Green-Refactor, Fakes via interface |
-| **Design Patterns GoF** | Padrões de Projeto | Creational, Structural e Behavioral com interfaces e ARC |
-| **Threading** | Multi-Threading | TThread, Thread-safety LCL |
-| **Refatoração de Código** | Code Smells e Técnicas | Extract Method/Class, Guard Clauses, Strategy, Parameter Object |
+| **IntraWeb** | Stateful Web | TIWAppForm, UserSession isolation, Memory Management |
+| **Horse** | Minimalist REST APIs | Controller/Service/Repository structure, middleware |
+| **ACBr** | Commercial Automation (NFe, CF-e, Boleto) | Fiscal isolation, no crossing with UI (LCL) |
+| **Firebird Database** | Enterprise Database | SQLdb connection (`TIBConnection`, ZeosLib as alternative), PSQL, generators, transactions, events |
+| **PostgreSQL Database** | Modern Database | SQLdb connection (`TPQConnection`, ZeosLib as alternative), UPSERT, JSONB, Full-Text Search, PL/pgSQL, LISTEN/NOTIFY |
+| **MySQL / MariaDB** | Popular Database | SQLdb connection (`TMySQL80Connection`, ZeosLib as alternative), AUTO_INCREMENT, UPSERT, JSON, FULLTEXT |
+| **FPCUnit / DUnit** | Unit Testing | Red-Green-Refactor, Fakes via interface, `TTestCase` + `RegisterTest` |
+| **Design Patterns GoF** | Design Patterns | Creational, Structural and Behavioral with interfaces and ARC |
+| **Threading** | Multi-Threading | TThread, LCL Thread-safety |
+| **Code Refactoring** | Code Smells and Techniques | Extract Method/Class, Guard Clauses, Strategy, Parameter Object |
+| **Clean Code / Code Review** | Code Quality | Pascal Guide naming, short methods, review checklist (memory, security, SOLID) |
+| **Delphi → Lazarus Migration** | Porting Delphi/IntraWeb Projects | DFM → LFM, FireDAC → Zeos, `System.*`/`VCL.*` units, checkpoints in `migration_log.md` (RESUME/STATUS/PAUSE) |
+| **Spec-Driven Development** | Specification Templates (`.specify/`) | Constitution, feature spec (EARS), technical plan, task breakdown |
 
 ---
 
-## 📂 Estrutura do Kit
+## 📂 Kit Structure
 
 ```
 lazarus-spec-kit/
 │
-├── AGENTS.md                        # 🌐 Regras universais (Copilot, Claude, Gemini, Kiro)
+├── AGENTS.md                        # 🌐 Universal rules (Copilot, Claude, Gemini, Kiro)
+├── README.md
+│
+├── .gitignore                       # Common ignore base, inherited by most AI tools
+├── .cursorignore                    # Cursor: files fully blocked from the AI
+├── .cursorindexingignore            # Cursor: files excluded from semantic indexing only
+├── .geminiignore                    # Gemini CLI: files excluded from the context
 │
 ├── .github/
-│   └── copilot-instructions.md      # 🤖 Pre-prompt para GitHub Copilot
+│   └── copilot-instructions.md      # 🤖 Pre-prompt for GitHub Copilot
+│
+├── .vscode/
+│   └── settings.json                # files.exclude / search.exclude for VS Code and Copilot Chat
 │
 ├── .cursor/
 │   └── rules/
-│       ├── freepascal-conventions.md# Nomenclatura e convenções
-│       ├── memory-exceptions.md     # Padrões de memória e exceções
-│       ├── tdd-patterns.md          # TDD e FPCUnit
-│       ├── solid-patterns.md        # SOLID e DDD
+│       ├── freepascal-conventions.md# Naming and conventions
+│       ├── memory-exceptions.md     # Memory and exception patterns
+│       ├── tdd-patterns.md          # TDD and FPCUnit
+│       ├── solid-patterns.md        # SOLID and DDD
 │       ├── design-patterns.md       # ✨ Design Patterns GoF (Creational, Structural, Behavioral)
-│       ├── refactoring.md           # ✨ Refatoração de código
-│       ├── intraweb-patterns.md     # IntraWeb State e UI
+│       ├── refactoring.md           # ✨ Code refactoring
+│       ├── intraweb-patterns.md     # IntraWeb State and UI
 │       ├── horse-patterns.md        # Horse REST Framework
-│       ├── acbr-patterns.md         # Automação Comercial (ACBr)
+│       ├── acbr-patterns.md         # Commercial Automation (ACBr)
 │       ├── firebird-patterns.md     # ✨ Firebird Database
 │       ├── postgresql-patterns.md   # ✨ PostgreSQL Database
 │       ├── mysql-patterns.md        # ✨ MySQL/MariaDB
-│       └── threading-patterns.md    # ✨ Threading (TThread)
+│       ├── threading-patterns.md    # ✨ Threading (TThread)
+│       └── delphi-lazarus-migration-patterns.md # ✨ Delphi/IntraWeb → Lazarus migration
 │
 ├── .claude/
-│   ├── README.md                    # Skills do Claude e convenção de empacotamento
+│   ├── README.md                    # Claude skills and packaging convention
+│   ├── settings.json                # permissions.deny: files Claude Code must not read
 │   └── skills/
-│       ├── clean-code/              # Clean Code e Pascal Guide
-│       ├── lazarus-memory-exceptions/# Memory management e try..finally
+│       ├── clean-code/              # Clean Code and Pascal Guide
+│       ├── lazarus-memory-exceptions/# Memory management and try..finally
 │       ├── lazarus-patterns/        # Repository, Service, Factory
-│       ├── design-patterns/         # ✨ Design Patterns GoF (23 padrões)
-│       ├── refactoring/             # ✨ Refatoração (10 técnicas)
-│       ├── intraweb-framework/      # IntraWeb Web Stateful
-│       ├── tdd-fpcunit/             # TDD com FPCUnit
+│       ├── design-patterns/         # ✨ Design Patterns GoF (23 patterns)
+│       ├── refactoring/             # ✨ Refactoring (10 techniques)
+│       ├── intraweb-framework/      # IntraWeb Stateful Web
+│       ├── tdd-fpcunit/             # TDD with FPCUnit
 │       ├── horse-framework/         # Horse REST API
-│       ├── acbr-components/         # Componentes ACBr
-│       ├── test-fpcunit/            # Testes unitários com FPCUnit
+│       ├── acbr-components/         # ACBr Components
+│       ├── test-fpcunit/            # Unit tests with FPCUnit
 │       ├── firebird-database/       # ✨ Firebird Database
 │       ├── postgresql-database/     # ✨ PostgreSQL Database
 │       ├── mysql-database/          # ✨ MySQL/MariaDB
 │       ├── threading/               # ✨ Threading (TThread)
-│       └── code-review/             # Revisão de código
+│       ├── code-review/             # Code review
+│       ├── delphi-lazarus-migration/      # ✨ Delphi/IntraWeb → Lazarus migration (full)
+│       └── delphi-lazarus-migration-quick/# ✨ Delphi → Lazarus migration (short checklist)
 │
 ├── .gemini/
-│   └── skills/
-│       ├── clean-code/              # Clean Code e Pascal Guide
-│       ├── lazarus-memory-exceptions/# Memory management e try..finally
-│       ├── lazarus-patterns/         # Repository, Service, Factory
-│       ├── design-patterns/         # ✨ Design Patterns GoF (23 padrões)
-│       ├── refactoring/             # ✨ Refatoração (10 técnicas)
-│       ├── intraweb-framework/      # IntraWeb Web Stateful
-│       ├── tdd-fpcunit/              # TDD com FPCUnit
-│       ├── horse-framework/         # Horse REST API
-│       ├── acbr-components/         # Componentes ACBr
-│       ├── test-fpcunit/            # Testes unitários com FPCUnit
-│       ├── firebird-database/       # ✨ Firebird Database
-│       ├── postgresql-database/     # ✨ PostgreSQL Database
-│       ├── mysql-database/          # ✨ MySQL/MariaDB
-│       ├── threading/               # ✨ Threading (TThread)
-│       └── code-review/             # Revisão de código
+│   ├── rules/
+│   │   └── lazarus-rules.md         # Rules summary for Antigravity / Gemini
+│   └── skills/                      # Same 17 skills as .claude/skills/ (kept in sync)
 │
 ├── .kiro/
 │   └── steering/
-│       ├── product.md               # Visão do produto
-│       ├── tech.md                  # Stack tecnológica
-│       ├── structure.md             # Arquitetura de camadas
-│       └── frameworks.md            # Guias de frameworks
+│       ├── product.md               # Product vision
+│       ├── tech.md                  # Technology stack
+│       ├── structure.md             # Layered architecture
+│       └── frameworks.md            # Framework guides
 │
-└── examples/
-    ├── clean-unit-example.pas        # Unit bem organizada (Golden Path)
-    ├── memory-exception-example.pas  # Memória e exceções corretas
-    ├── repository-pattern.pas        # Repository Pattern completo
-    ├── service-pattern.pas           # Service Pattern completo
-    ├── design-patterns-example.pas   # ✨ Design Patterns GoF na prática
-    ├── refactoring-example.pas       # ✨ Refatoração antes/depois
-    ├── tdd-fpcunit-example.pas       # TDD e FPCUnit na prática
-    ├── horse-api-example.pas         # API REST com Horse
-    ├── acbr-service-example.pas      # Emissão NFe com ACBr
-    ├── firebird-repository-example.pas # ✨ Repository com SQLdb/Zeos + Firebird
-    ├── postgresql-repository-example.pas # ✨ Repository com SQLdb/Zeos + PostgreSQL
-    ├── mysql-repository-example.pas  # ✨ Repository com SQLdb/Zeos + MySQL
-    └── threading-example.pas         # ✨ Threading patterns (TThread)
+├── .specify/                        # ✨ Spec-driven development templates
+│   ├── constitution.md              # Non-negotiable project principles
+│   ├── spec-template.md             # Feature specification (user stories, EARS criteria)
+│   ├── plan-template.md             # Technical plan (layers, components, migration)
+│   └── tasks-template.md            # Task breakdown per layer
+│
+├── doc/                             # Tutorials (local only: excluded by .gitignore)
+└── examples/                        # Example units (local only: excluded by .gitignore)
 ```
+
+> **Note:** `doc/` and `examples/` are listed in `.gitignore` and in the AI ignore files (see [Ignore Policy](#-ignore-policy-ai)), so they are not part of the cloned repository.
 
 ---
 
 ## ⚡ Quick Start
 
-### 1. Clone ou baixe o kit
+### 1. Clone or download the kit
 
 ```bash
 git clone https://github.com/delphicleancode/lazarus-spec-kit.git
 ```
 
-### 2. Copie para a raiz do seu projeto Lazarus
+### 2. Copy it to the root of your Lazarus project
 
 ```
-Seu-Projeto/
-├── MeuApp.lpi
-├── MeuApp.lpr
-├── AGENTS.md          ← copie da raiz
-├── .github/           ← copie a pasta
-├── .cursor/           ← copie a pasta
-├── .claude/           ← copie a pasta
-├── .gemini/           ← copie a pasta
-└── .kiro/             ← copie a pasta
+Your-Project/
+├── MyApp.lpi
+├── MyApp.lpr
+├── AGENTS.md               ← copy from the root
+├── .github/                ← copy the folder (GitHub Copilot)
+├── .vscode/                ← copy the folder (VS Code / Copilot Chat exclusions)
+├── .cursor/                ← copy the folder (Cursor)
+├── .claude/                ← copy the folder (Claude skills + settings.json)
+├── .gemini/                ← copy the folder (Gemini / Antigravity)
+├── .kiro/                  ← copy the folder (Kiro)
+├── .specify/               ← copy the folder (spec-driven templates, optional)
+├── .gitignore              ← copy, or merge with yours
+├── .cursorignore           ← copy (Cursor)
+├── .cursorindexingignore   ← copy (Cursor)
+└── .geminiignore           ← copy (Gemini CLI)
 ```
 
-### 3. A IA assume as regras automaticamente
+> **Already have some of these files?** Merge them instead of overwriting: append the kit's entries to your `.gitignore`, and add the `files.exclude` / `search.exclude` entries to your existing `.vscode/settings.json`. Copy only the folders of the AI tools you use.
 
-- **Cursor** — Lê os `.cursor/rules/*.md` automaticamente pelo contexto
-- **GitHub Copilot** — Lê `.github/copilot-instructions.md` no workspace
-- **Claude** — Usa as skills em `.claude/skills/`; cada pasta pode ser zipada para upload no Claude
-- **Antigravity / Gemini** — Skills em `.gemini/skills/` são ativadas por demanda
-- **Kiro** — Lê `.kiro/steering/*.md` como contexto fixo de produto
+### 3. The AI picks up the rules automatically
 
-> **Nenhuma configuração adicional necessária.** Abra o projeto, use sua IA preferida e observe a diferença.
+- **Cursor** — Reads `.cursor/rules/*.md` automatically by context
+- **GitHub Copilot** — Reads `.github/copilot-instructions.md` in the workspace
+- **Claude** — Uses the skills in `.claude/skills/`; each folder can be zipped for upload to Claude
+- **Antigravity / Gemini** — Skills in `.gemini/skills/` are activated on demand
+- **Kiro** — Reads `.kiro/steering/*.md` as fixed product context
+- **Claude Code** — Also applies `.claude/settings.json` (files it must not read)
+- **VS Code / Copilot Chat** — `.vscode/settings.json` hides build output and binaries from the workspace context
+- **Spec-driven work** — Copy the `.specify/*-template.md` files for each new feature and ask the AI to fill them in before coding, following `.specify/constitution.md`
+
+> **No additional configuration required.** Open the project, use your preferred AI and see the difference.
 
 ---
 
-## 💡 Exemplos de Boas Práticas
+## 💡 Best Practice Examples
 
-### Arquitetura de Camadas
+### Layered Architecture
 
 ```
 src/
-├── Domain/         ← Entidades, Value Objects, Interfaces de Repositório
+├── Domain/         ← Entities, Value Objects, Repository Interfaces
 ├── Application/    ← Services, Use Cases, DTOs
-├── Infrastructure/ ← Repositórios SQLdb/Zeos, APIs externas
-└── Presentation/   ← Forms LCL, ViewModels
+├── Infrastructure/ ← SQLdb/Zeos Repositories, external APIs
+└── Presentation/   ← LCL Forms, ViewModels
 tests/
-└── Unit/           ← Projetos FPCUnit com Fakes isolados
+└── Unit/           ← FPCUnit projects with isolated Fakes
 ```
 
-> **Regra de dependência:** `Presentation → Application → Domain ← Infrastructure`
-> O **Domain nunca** depende de outras camadas.
+> **Dependency rule:** `Presentation → Application → Domain ← Infrastructure`
+> The **Domain never** depends on other layers.
 
-### Guard Clauses (sem nesting desnecessário)
+### Guard Clauses (no unnecessary nesting)
 
 ```pascal
 procedure ProcessOrder(AOrder: TOrder);
 begin
   if not Assigned(AOrder) then
-    raise Exception.Create('AOrder não pode ser nil');
+    raise Exception.Create('AOrder cannot be nil');
   if AOrder.Items.Count = 0 then
-    raise Exception.Create('Pedido precisa ter ao menos um item');
+    raise Exception.Create('Order must have at least one item');
   if not AOrder.IsValid then
-    raise Exception.Create('Validação do pedido falhou');
+    raise Exception.Create('Order validation failed');
 
-  // lógica real aqui, sem nesting
+  // actual logic here, without nesting
   FRepository.Save(AOrder);
   FNotifier.Send(AOrder.Customer.Email);
 end;
 ```
 
-### Teste com Fake via Interface
+### Test with a Fake via Interface
 
 ```pascal
 type
@@ -375,26 +389,26 @@ type
 
 ---
 
-## 🤝 Contribuições
+## 🤝 Contributions
 
-Pull Requests são bem-vindos! Se seu framework ou biblioteca Lazarus/FreePascal favorita precisa de um guia para a IA, adicione:
+Pull Requests are welcome! If your favorite Lazarus/FreePascal framework or library needs a guide for the AI, add:
 
-1. **Rule do Cursor** → `.cursor/rules/seu-framework.md`
-2. **Skill do Claude** → `.claude/skills/seu-framework/SKILL.md`
-3. **Skill do Gemini** → `.gemini/skills/seu-framework/SKILL.md`
-4. **Referência** → mencione no `AGENTS.md`
+1. **Cursor Rule** → `.cursor/rules/your-framework.md`
+2. **Claude Skill** → `.claude/skills/your-framework/SKILL.md`
+3. **Gemini Skill** → `.gemini/skills/your-framework/SKILL.md`
+4. **Reference** → mention it in `AGENTS.md`
 
-### Como contribuir
+### How to contribute
 
 ```bash
-# Fork e clone
+# Fork and clone
 git fork https://github.com/delphicleancode/lazarus-spec-kit
-git clone https://github.com/SEU-FORK/lazarus-spec-kit
+git clone https://github.com/YOUR-FORK/lazarus-spec-kit
 
-# Crie uma branch descritiva
+# Create a descriptive branch
 git checkout -b feat/add-zeos-patterns
 
-# Commit e Pull Request
+# Commit and Pull Request
 git commit -m "feat: add ZeosLib patterns"
 git push origin feat/add-zeos-patterns
 ```
@@ -403,10 +417,10 @@ git push origin feat/add-zeos-patterns
 
 <div align="center">
 
-Deixe um cafézinho para o autor pix: <pix@inovefast.com.br> ☕
+Buy the author a coffee via pix: <pix@inovefast.com.br> ☕
 
-Feito com ❤️ para a comunidade **Lazarus/FreePascal**.
+Made with ❤️ for the **Lazarus/FreePascal** community.
 
-*Se este kit te ajudou, deixe uma ⭐ no repositório!*
+*If this kit helped you, leave a ⭐ on the repository!*
 
 </div>

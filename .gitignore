@@ -1,12 +1,12 @@
 # ===========================================================================
 # .gitignore — Lazarus Spec Kit
-# Fundação universal: todos os clientes de IA que respeitam .gitignore
-# herdam estas regras automaticamente (Cursor, Gemini CLI, Kiro, Claude Code).
+# Universal foundation: every AI client that respects .gitignore
+# inherits these rules automatically (Cursor, Gemini CLI, Kiro, Claude Code).
 # ===========================================================================
 
 
 # ---------------------------------------------------------------------------
-# Lazarus/FPC — Saída de compilação (binários, não têm valor para IA ou SCM)
+# Lazarus/FPC — Build output (binaries, no value for AI or SCM)
 # ---------------------------------------------------------------------------
 *.ppu
 *.o
@@ -16,25 +16,25 @@
 *.res
 *.rsj
 
-# Diretórios de saída do compilador Lazarus
+# Lazarus compiler output directories
 **/lib/
 **/units/
 **/backup_bin/
 
-# Executáveis gerados
+# Generated executables
 *.exe
 *.dll
 *.so
 *.dylib
 
 # ---------------------------------------------------------------------------
-# Lazarus IDE — Arquivos de sessão e estado (não são código, mudam por usuário)
+# Lazarus IDE — Session and state files (not code, they change per user)
 # ---------------------------------------------------------------------------
 *.lps
 *.lps.bak
 
 # ---------------------------------------------------------------------------
-# Backups automáticos do Lazarus e editores
+# Automatic backups from Lazarus and editors
 # ---------------------------------------------------------------------------
 **/backup/
 *.bak
@@ -44,7 +44,7 @@
 *.swo
 
 # ---------------------------------------------------------------------------
-# Arquivos binários pesados (PDFs, imagens — não indexáveis)
+# Heavy binary files (PDFs, images — not indexable)
 # ---------------------------------------------------------------------------
 *.pdf
 *.png
@@ -54,18 +54,18 @@
 *.ico
 
 # ---------------------------------------------------------------------------
-# Pastas de documentação e exemplos (fora da estratégia de desenvolvimento)
+# Documentation and examples folders (outside the development strategy)
 # ---------------------------------------------------------------------------
 /doc/
 /examples/
 
 # ---------------------------------------------------------------------------
-# Mercurial (repositório interno — não deve ser rastreado pelo Git)
+# Mercurial (internal repository — must not be tracked by Git)
 # ---------------------------------------------------------------------------
 .hg/
 
 # ---------------------------------------------------------------------------
-# Sistema operacional
+# Operating system
 # ---------------------------------------------------------------------------
 .DS_Store
 .DS_Store?
@@ -77,7 +77,7 @@ Thumbs.db
 desktop.ini
 
 # ---------------------------------------------------------------------------
-# Editores e IDEs
+# Editors and IDEs
 # ---------------------------------------------------------------------------
 .idea/
 *.iml

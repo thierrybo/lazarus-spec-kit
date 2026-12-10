@@ -1,123 +1,132 @@
 ---
 name: "Horse Framework"
-description: "Padrões para desenvolvimento de APIs REST com Horse framework em FreePascal/Lazarus"
+description: "Patterns for developing REST APIs with the Horse framework in FreePascal/Lazarus"
 ---
 
 # Horse Framework — Skill
 
-Use esta skill ao criar APIs REST com o framework **Horse** em FreePascal/Lazarus.
+Use this skill when creating REST APIs with the **Horse** framework in FreePascal/Lazarus.
 
-## Quando Usar
+## When to Use
 
-- Ao criar um novo projeto de API REST
-- Ao adicionar rotas e endpoints
-- Ao implementar middleware (JWT, CORS, logging)
-- Ao integrar Horse com SQLdb/Zeos
+- When creating a new REST API project
+- When adding routes and endpoints
+- When implementing middleware (JWT, CORS, logging)
+- When integrating Horse with SQLdb/Zeos
 
-## Sobre o Horse
+## About Horse
 
-Horse é um framework REST minimalista e performático para FreePascal/Lazarus, inspirado no Express.js (Node.js). Usa o conceito de middleware chain e é extremamente simples de configurar.
+Horse is a minimalist, high-performance REST framework for FreePascal/Lazarus, inspired by Express.js (Node.js). It uses the middleware chain concept and is extremely simple to set up.
 
-- **Repositório:** [github.com/HashLoad/horse](https://github.com/HashLoad/horse)
-- **Instalação:** Boss (`boss install horse`) ou manual
+- **Repository:** [github.com/HashLoad/horse](https://github.com/HashLoad/horse)
+- **Installation:** Boss (`boss install horse`) or manual
 
-## Estrutura de Projeto
+## Project Structure
 
 ```
 src/
-├── MeuApp.lpr                          ← Projeto principal
+├── MyApp.lpr                          ← Main project
 ├── Controllers/
-│   ├── MeuApp.Controller.Customer.pas
-│   ├── MeuApp.Controller.Product.pas
-│   └── MeuApp.Controller.Health.pas
+│   ├── MyApp.Controller.Customer.pas
+│   ├── MyApp.Controller.Product.pas
+│   └── MyApp.Controller.Health.pas
 ├── Middleware/
-│   ├── MeuApp.Middleware.Auth.pas
-│   ├── MeuApp.Middleware.Logger.pas
-│   └── MeuApp.Middleware.CORS.pas
+│   ├── MyApp.Middleware.Auth.pas
+│   ├── MyApp.Middleware.Logger.pas
+│   └── MyApp.Middleware.CORS.pas
 ├── Domain/
-│   ├── MeuApp.Domain.Customer.Entity.pas
-│   └── MeuApp.Domain.Customer.Repository.Intf.pas
+│   ├── MyApp.Domain.Customer.Entity.pas
+│   └── MyApp.Domain.Customer.Repository.Intf.pas
 ├── Application/
-│   └── MeuApp.Application.Customer.Service.pas
+│   └── MyApp.Application.Customer.Service.pas
 ├── Infrastructure/
-│   └── MeuApp.Infra.Customer.Repository.pas
+│   └── MyApp.Infra.Customer.Repository.pas
 └── Config/
-    └── MeuApp.Config.Server.pas
+    └── MyApp.Config.Server.pas
 ```
 
-## Configuração Básica do Servidor
+## Basic Server Configuration
+
+Horse supports FreePascal/Lazarus with `{$mode delphi}`. In FPC, routes and middleware take **plain procedures** (no anonymous methods) and the third parameter is `ANext: TNextProc`.
 
 ```pascal
-program MeuApp;
+program MyApp;
 
-{$APPTYPE CONSOLE}
+{$mode delphi}{$H+}
 
 uses
+  {$IFDEF UNIX}
+  cthreads,            // mandatory on Linux/macOS: Horse is multi-threaded
+  {$ENDIF}
+  SysUtils,
   Horse,
-  Horse.Jhonson,       // JSON middleware
+  Horse.Jhonson,       // JSON middleware (fpjson)
   Horse.CORS,          // CORS middleware
   Horse.HandleException,
-  MeuApp.Controller.Customer,
-  MeuApp.Controller.Health;
+  MyApp.Controller.Customer,
+  MyApp.Controller.Health;
+
+procedure OnListen;
+begin
+  Writeln('Server running on port 9000');
+end;
 
 begin
   THorse.Use(Jhonson);
   THorse.Use(CORS);
   THorse.Use(HandleException);
 
-  // Registrar rotas
+  // Register routes
   TCustomerController.RegisterRoutes;
   THealthController.RegisterRoutes;
 
-  THorse.Listen(9000,
-    procedure
-    begin
-      Writeln('Server running on port 9000');
-    end
-  );
+  THorse.Listen(9000, OnListen);
 end.
 ```
 
-## Padrão de Controller
+## Controller Pattern
 
 ```pascal
-unit MeuApp.Controller.Customer;
+unit MyApp.Controller.Customer;
+
+{$mode delphi}{$H+}
 
 interface
 
 uses
-  Horse,
-  System.JSON;
+  Horse;
 
 type
   TCustomerController = class
   public
     class procedure RegisterRoutes;
   private
-    class procedure GetAll(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
-    class procedure GetById(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
-    class procedure Create(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
-    class procedure Update(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
-    class procedure Delete(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+    { Horse callbacks are plain procedures in FPC: class methods must be static }
+    class procedure GetAll(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;
+    class procedure GetById(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;
+    class procedure Insert(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;
+    class procedure Update(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;
+    class procedure Delete(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc); static;
   end;
 
 implementation
 
 uses
-  System.SysUtils,
-  MeuApp.Application.Customer.Service.Intf;
+  SysUtils,
+  fpjson,
+  MyApp.Application.Customer.Service.Intf;
 
 class procedure TCustomerController.RegisterRoutes;
 begin
   THorse.Get('/api/customers', GetAll);
   THorse.Get('/api/customers/:id', GetById);
-  THorse.Post('/api/customers', Create);
+  THorse.Post('/api/customers', Insert);
   THorse.Put('/api/customers/:id', Update);
   THorse.Delete('/api/customers/:id', Delete);
 end;
 
 class procedure TCustomerController.GetAll(
-  AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+  AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 var
   LService: ICustomerService;
   LResult: TJSONArray;
@@ -128,15 +137,19 @@ begin
 end;
 
 class procedure TCustomerController.GetById(
-  AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+  AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 var
   LService: ICustomerService;
   LId: Integer;
   LResult: TJSONObject;
 begin
-  LId := AReq.Params['id'].ToInteger;
-  LService := TServiceFactory.CreateCustomerService;
+  if not TryStrToInt(AReq.Params['id'], LId) then
+  begin
+    ARes.Send('Invalid id').Status(THTTPStatus.BadRequest);
+    Exit;
+  end;
 
+  LService := TServiceFactory.CreateCustomerService;
   LResult := LService.GetByIdAsJSON(LId);
   if not Assigned(LResult) then
   begin
@@ -147,13 +160,13 @@ begin
   ARes.Send<TJSONObject>(LResult).Status(THTTPStatus.OK);
 end;
 
-class procedure TCustomerController.Create(
-  AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+class procedure TCustomerController.Insert(
+  AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 var
   LService: ICustomerService;
   LBody: TJSONObject;
 begin
-  LBody := AReq.Body<TJSONObject>;
+  LBody := AReq.Body<TJSONObject>; { parsed by the Jhonson middleware }
   LService := TServiceFactory.CreateCustomerService;
 
   try
@@ -166,77 +179,84 @@ begin
       ARes.Send(E.Message).Status(THTTPStatus.Conflict);
   end;
 end;
+
+// ... Update and Delete follow the same pattern
+
+end.
 ```
 
-## Middleware Personalizado
+## Custom Middleware
 
 ```pascal
-unit MeuApp.Middleware.Auth;
+unit MyApp.Middleware.Auth;
+
+{$mode delphi}{$H+}
 
 interface
 
 uses
   Horse;
 
-procedure AuthMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+procedure AuthMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 
 implementation
 
 uses
-  System.SysUtils,
-  Horse.JWT;
+  SysUtils;
 
-procedure AuthMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+procedure AuthMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 var
   LToken: string;
 begin
   LToken := AReq.Headers['Authorization'];
 
-  if LToken.IsEmpty then
+  if LToken = '' then
   begin
     ARes.Send('Token not provided').Status(THTTPStatus.Unauthorized);
     Exit;
   end;
 
-  // Validar token JWT
+  // Validate the JWT token (or use the horse-jwt middleware)
   if not ValidateJWTToken(LToken) then
   begin
     ARes.Send('Invalid token').Status(THTTPStatus.Unauthorized);
     Exit;
   end;
 
-  ANext; // continua para o próximo handler
+  ANext; // continue to the next handler
 end;
 
 end.
 ```
 
-## Middleware de Logger
+## Logger Middleware
 
 ```pascal
-unit MeuApp.Middleware.Logger;
+unit MyApp.Middleware.Logger;
+
+{$mode delphi}{$H+}
 
 interface
 
 uses
   Horse;
 
-procedure LoggerMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+procedure LoggerMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 
 implementation
 
 uses
-  System.SysUtils,
-  System.DateUtils;
+  SysUtils,
+  DateUtils;
 
-procedure LoggerMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TProc);
+procedure LoggerMiddleware(AReq: THorseRequest; ARes: THorseResponse; ANext: TNextProc);
 var
   LStartTime: TDateTime;
 begin
   LStartTime := Now;
   Writeln(Format('[%s] %s %s',
     [FormatDateTime('hh:nn:ss', Now),
-     AReq.MethodType.ToString,
+     AReq.RawWebRequest.Method,
      AReq.RawWebRequest.PathInfo]));
 
   ANext;
@@ -249,36 +269,37 @@ end;
 end.
 ```
 
-## Convenções para Horse
+## Conventions for Horse
 
-| Aspecto | Convenção |
+| Aspect | Convention |
 |---------|-----------|
 | **URLs** | Kebab-case, plural: `/api/customers`, `/api/order-items` |
-| **Métodos HTTP** | GET (listar/buscar), POST (criar), PUT (atualizar), DELETE (remover) |
+| **HTTP Methods** | GET (list/find), POST (create), PUT (update), DELETE (remove) |
 | **Status** | 200 OK, 201 Created, 400 Bad Request, 404 Not Found, 500 Internal |
-| **Response** | Sempre JSON via `Jhonson` middleware |
-| **Controller** | Class methods estáticos com `RegisterRoutes` |
-| **Middleware** | Procedures standalone ou class methods |
-| **Parâmetros** | Path: `AReq.Params['id']`, Query: `AReq.Query['search']` |
+| **Response** | Always JSON via the `Jhonson` middleware |
+| **Controller** | `static` class methods with `RegisterRoutes` (plain procedures in FPC) |
+| **Middleware** | Standalone procedures or `static` class methods, with `ANext: TNextProc` |
+| **Parameters** | Path: `AReq.Params['id']`, Query: `AReq.Query['search']` |
 
-## Pacotes Complementares Horse
+## Complementary Horse Packages
 
-| Pacote | Uso | Instalação Boss |
+| Package | Use | Boss Installation |
 |--------|-----|-----------------|
 | `horse-jhonson` | JSON middleware | `boss install horse-jhonson` |
 | `horse-cors` | CORS | `boss install horse-cors` |
-| `horse-jwt` | Autenticação JWT | `boss install horse-jwt` |
+| `horse-jwt` | JWT authentication | `boss install horse-jwt` |
 | `horse-basic-auth` | Basic Auth | `boss install horse-basic-auth` |
 | `horse-handle-exception` | Error handler | `boss install horse-handle-exception` |
 | `horse-octet-stream` | Upload/download | `boss install horse-octet-stream` |
 
-## Checklist para Projetos Horse
+## Checklist for Horse Projects
 
-- [ ] `Jhonson` middleware registrado para JSON automático?
-- [ ] `CORS` middleware registrado?
-- [ ] `HandleException` middleware para error handling?
-- [ ] Rotas seguem convenção RESTful (plural, kebab-case)?
-- [ ] Controllers usam Services (não acessam repositório direto)?
-- [ ] Guard clauses nos handlers antes da lógica?
-- [ ] Status HTTP corretos nas respostas?
-- [ ] Testes de integração com `TRESTClient` simulando chamadas?
+- [ ] `Jhonson` middleware registered for automatic JSON?
+- [ ] `CORS` middleware registered?
+- [ ] `HandleException` middleware for error handling?
+- [ ] Routes follow RESTful conventions (plural, kebab-case)?
+- [ ] Controllers use Services (no direct repository access)?
+- [ ] Guard clauses in the handlers before the logic?
+- [ ] Correct HTTP status codes in the responses?
+- [ ] Units compiled with `{$mode delphi}{$H+}` and `cthreads` first in the program's `uses` on Unix?
+- [ ] Integration tests with `TFPHTTPClient` (unit `fphttpclient`) simulating calls?

@@ -1,34 +1,34 @@
 ---
-name: "Refatoração de Código FreePascal/Lazarus"
-description: "Técnicas de refatoração para Object Pascal: Extract Method, Extract Class, Guard Clauses, Replace Magic Numbers, Replace Conditional with Polymorphism, Introduce Parameter Object, Remove With, Extract Interface. Sempre com foco em manter o comportamento e melhorar a legibilidade."
+name: "FreePascal/Lazarus Code Refactoring"
+description: "Refactoring techniques for Object Pascal: Extract Method, Extract Class, Guard Clauses, Replace Magic Numbers, Replace Conditional with Polymorphism, Introduce Parameter Object, Remove With, Extract Interface. Always focused on preserving behavior and improving readability."
 ---
 
-# Refatoração de Código FreePascal/Lazarus — Skill
+# FreePascal/Lazarus Code Refactoring — Skill
 
-Use esta skill quando o usuário solicitar refatoração, revisão de código ou remoção de code smells em Object Pascal. A refatoração **nunca altera o comportamento observável** — apenas melhora a estrutura interna do código.
+Use this skill when the user asks for refactoring, code review or removal of code smells in Object Pascal. Refactoring **never changes observable behavior** — it only improves the internal structure of the code.
 
-## Quando Usar
+## When to Use
 
-- O usuário pede para "melhorar", "limpar" ou "refatorar" um código existente
-- Ao revisar código e encontrar code smells
-- Ao preparar código legado para receber novas funcionalidades
-- Antes de adicionar testes a um código não testável
-- Ao responder "por que este código é difícil de entender?"
+- The user asks to "improve", "clean up" or "refactor" existing code
+- When reviewing code and finding code smells
+- When preparing legacy code to receive new features
+- Before adding tests to untestable code
+- When answering "why is this code hard to understand?"
 
-## Princípio Fundamental
+## Core Principle
 
-> "Refatoração é a arte de mudar a estrutura do código sem mudar seu comportamento."
-> Sempre escreva (ou verifique a existência de) testes **antes** de refatorar.
+> "Refactoring is the art of changing the structure of code without changing its behavior."
+> Always write (or check for the existence of) tests **before** refactoring.
 
 ---
 
-## 📋 Catálogo de Code Smells e Técnicas
+## 📋 Catalog of Code Smells and Techniques
 
-### 1. Extract Method — Método Longo
+### 1. Extract Method — Long Method
 
-**Detectar:** Método com mais de 20 linhas ou que precisa de comentários para explicar blocos.
+**Detect:** Method with more than 20 lines or that needs comments to explain its blocks.
 
-**Antes:**
+**Before:**
 ```pascal
 procedure TInvoiceService.GenerateInvoice(AOrder: TOrder);
 var
@@ -36,22 +36,22 @@ var
   LItem: TOrderItem;
   LLines: TStringList;
 begin
-  // Calcula subtotal
+  // Calculate subtotal
   LSubtotal := 0;
   for LItem in AOrder.Items do
-    LSubtotal += LItem.UnitPrice * LItem.Quantity;
+    LSubtotal := LSubtotal + LItem.UnitPrice * LItem.Quantity;
 
-  // Calcula imposto
+  // Calculate tax
   if AOrder.IsExempt then LTax := 0
   else LTax := LSubtotal * 0.12;
 
   LTotal := LSubtotal + LTax;
 
-  // Gera linhas do relatório
+  // Generate report lines
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -63,7 +63,7 @@ begin
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
 procedure TInvoiceService.GenerateInvoice(AOrder: TOrder);
 var
@@ -97,8 +97,8 @@ var
 begin
   LLines := TStringList.Create;
   try
-    LLines.Add('NOTA FISCAL');
-    LLines.Add(Format('Cliente: %s', [AOrder.Customer.Name]));
+    LLines.Add('INVOICE');
+    LLines.Add(Format('Customer: %s', [AOrder.Customer.Name]));
     for LItem in AOrder.Items do
       LLines.Add(Format('  %s x%d = R$%.2f',
         [LItem.Product.Name, LItem.Quantity, LItem.UnitPrice * LItem.Quantity]));
@@ -112,23 +112,23 @@ end;
 
 ---
 
-### 2. Extract Class — Classe com Múltiplas Responsabilidades
+### 2. Extract Class — Class with Multiple Responsibilities
 
-**Detectar:** Classe com campos de naturezas diferentes, métodos sem coesão.
+**Detect:** Class with fields of different natures, methods without cohesion.
 
-**Antes:**
+**Before:**
 ```pascal
 TEmployee = class
 private
-  // Dados pessoais
+  // Personal data
   FName: string;
   FBirthDate: TDate;
   FCpf: string;
-  // Dados salariais
+  // Salary data
   FBaseSalary: Currency;
   FBonusPercentage: Double;
   FDepartmentId: Integer;
-  // Dados de RH
+  // HR data
   FHiredDate: TDate;
   FVacationDaysLeft: Integer;
   FPerformanceScore: Integer;
@@ -142,16 +142,16 @@ public
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
-// Value Object — imutável
+// Value Object — immutable
 TEmployeePersonalData = record
   Name: string;
   BirthDate: TDate;
   Cpf: string;
 end;
 
-// Classe coesa: responsabilidade salarial
+// Cohesive class: salary responsibility
 TEmployeeSalary = class
 private
   FBaseSalary: Currency;
@@ -163,7 +163,7 @@ public
   function IsEligibleForBonus: Boolean;
 end;
 
-// Classe coesa: responsabilidade de RH
+// Cohesive class: HR responsibility
 TEmployeeHrRecord = class
 private
   FHiredDate: TDate;
@@ -175,7 +175,7 @@ public
   function CalculateVacationPay(AGrossSalary: Currency): Currency;
 end;
 
-// Entidade principal — agora apenas agrega as partes
+// Main entity — now it only aggregates the parts
 TEmployee = class
 private
   FPersonalData: TEmployeePersonalData;
@@ -195,9 +195,9 @@ end;
 
 ### 3. Replace Nested Conditionals with Guard Clauses
 
-**Detectar:** Mais de 2 níveis de `if..then..begin..end` aninhados.
+**Detect:** More than 2 levels of nested `if..then..begin..end`.
 
-**Antes:**
+**Before:**
 ```pascal
 function TBankService.Withdraw(AAccount: TAccount; AAmount: Currency): Boolean;
 begin
@@ -223,21 +223,21 @@ begin
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
 function TBankService.Withdraw(AAccount: TAccount; AAmount: Currency): Boolean;
 begin
   if not Assigned(AAccount) then
-    raise EArgumentNilException.Create('Conta não pode ser nula');
+    raise EArgumentNilException.Create('Account cannot be nil');
   if not AAccount.IsActive then
-    raise EBusinessRuleException.Create('Conta inativa');
+    raise EBusinessRuleException.Create('Inactive account');
   if AAmount <= 0 then
-    raise EValidationException.Create('Valor do saque deve ser positivo');
+    raise EValidationException.Create('Withdrawal amount must be positive');
   if AAccount.Balance < AAmount then
     raise EInsufficientFundsException.CreateFmt(
-      'Saldo insuficiente. Disponível: R$%.2f', [AAccount.Balance]);
+      'Insufficient balance. Available: R$%.2f', [AAccount.Balance]);
   if AAccount.IsBlocked then
-    raise EBusinessRuleException.Create('Conta bloqueada');
+    raise EBusinessRuleException.Create('Blocked account');
 
   AAccount.Balance := AAccount.Balance - AAmount;
   FRepository.Save(AAccount);
@@ -249,18 +249,18 @@ end;
 
 ### 4. Replace Magic Numbers with Constants
 
-**Detectar:** Literais numéricos ou de string sem nome explicativo no código.
+**Detect:** Numeric or string literals without an explanatory name in the code.
 
-**Antes:**
+**Before:**
 ```pascal
 if AProduct.Stock < 5 then NotifyLowStock(AProduct);
 LInstallmentValue := AOrder.Total / 12;
-if APassword.Length < 8 then raise ...;
+if Length(APassword) < 8 then raise ...;
 if AUser.FailedLogins >= 3 then LockAccount(AUser);
-LInterest := ADebt * 0.02;  // juros de mora
+LInterest := ADebt * 0.02;  // late-payment interest
 ```
 
-**Depois:**
+**After:**
 ```pascal
 const
   LOW_STOCK_THRESHOLD       = 5;
@@ -271,7 +271,7 @@ const
 
 if AProduct.Stock < LOW_STOCK_THRESHOLD then NotifyLowStock(AProduct);
 LInstallmentValue := AOrder.Total / MAX_INSTALLMENTS;
-if APassword.Length < MIN_PASSWORD_LENGTH then raise ...;
+if Length(APassword) < MIN_PASSWORD_LENGTH then raise ...;
 if AUser.FailedLogins >= MAX_FAILED_LOGIN_ATTEMPTS then LockAccount(AUser);
 LInterest := ADebt * MONTHLY_INTEREST_RATE;
 ```
@@ -280,9 +280,9 @@ LInterest := ADebt * MONTHLY_INTEREST_RATE;
 
 ### 5. Replace Conditional with Polymorphism (Strategy/State)
 
-**Detectar:** `case` ou cadeia `if/else if` que verifica o tipo ou regime de um objeto.
+**Detect:** A `case` or `if/else if` chain that checks an object's type or mode.
 
-**Antes:**
+**Before:**
 ```pascal
 function TShippingService.CalculateFreight(AOrder: TOrder): Currency;
 begin
@@ -295,7 +295,7 @@ begin
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
 // Interface Strategy
 IFreightStrategy = interface
@@ -304,28 +304,28 @@ IFreightStrategy = interface
   function GetCarrierName: string;
 end;
 
-// Implementações: uma por variação
+// Implementations: one per variation
 TPACFreightStrategy = class(TInterfacedObject, IFreightStrategy)
-  function Calculate(AWeightKg: Double): Currency;   // peso * 2.50 + 8.0
+  function Calculate(AWeightKg: Double): Currency;   // weight * 2.50 + 8.0
   function GetCarrierName: string;
 end;
 
 TSEDEXFreightStrategy = class(TInterfacedObject, IFreightStrategy)
-  function Calculate(AWeightKg: Double): Currency;   // peso * 4.80 + 15.0
+  function Calculate(AWeightKg: Double): Currency;   // weight * 4.80 + 15.0
   function GetCarrierName: string;
 end;
 
 TTransportadoraFreightStrategy = class(TInterfacedObject, IFreightStrategy)
-  function Calculate(AWeightKg: Double): Currency;   // peso * 1.20
+  function Calculate(AWeightKg: Double): Currency;   // weight * 1.20
   function GetCarrierName: string;
 end;
 
 TRetiradaFreightStrategy = class(TInterfacedObject, IFreightStrategy)
-  function Calculate(AWeightKg: Double): Currency;   // sempre 0
+  function Calculate(AWeightKg: Double): Currency;   // always 0
   function GetCarrierName: string;
 end;
 
-// Context — não precisa mais do case
+// Context — no longer needs the case
 function TShippingService.CalculateFreight(AOrder: TOrder;
   AStrategy: IFreightStrategy): Currency;
 begin
@@ -337,9 +337,9 @@ end;
 
 ### 6. Introduce Parameter Object
 
-**Detectar:** Método com > 4 parâmetros, especialmente se vários são opcionais.
+**Detect:** Method with > 4 parameters, especially if several are optional.
 
-**Antes:**
+**Before:**
 ```pascal
 function TReportService.GenerateSalesReport(
   AStartDate: TDate;
@@ -351,8 +351,9 @@ function TReportService.GenerateSalesReport(
   AIncludeReturns: Boolean): TReportResult;
 ```
 
-**Depois:**
+**After:**
 ```pascal
+{$modeswitch advancedrecords} // needed for methods in records (objfpc mode)
 TSalesReportFilter = record
   StartDate: TDate;
   EndDate: TDate;
@@ -361,13 +362,13 @@ TSalesReportFilter = record
   MinAmount: Currency;
   GroupByMonth: Boolean;
   IncludeReturns: Boolean;
-  // Construtor com defaults
+  // Constructor with defaults
   class function Default: TSalesReportFilter; static;
 end;
 
 class function TSalesReportFilter.Default: TSalesReportFilter;
 begin
-  Result.StartDate       := StartOfYear(Date);
+  Result.StartDate       := StartOfTheYear(Date); // unit DateUtils
   Result.EndDate         := Date;
   Result.ProductCategory := '';
   Result.SalesRepId      := '';
@@ -384,11 +385,11 @@ function TReportService.GenerateSalesReport(
 
 ### 7. Remove `with` Statement
 
-**Detectar:** Qualquer `with Objeto do begin...end` no código.
+**Detect:** Any `with Object do begin...end` in the code.
 
-**Regra:** Nunca use `with`. Prefira variáveis locais ou qualificação explícita.
+**Rule:** Never use `with`. Prefer local variables or explicit qualification.
 
-**Antes:**
+**Before:**
 ```pascal
 procedure TCustomerForm.LoadData;
 begin
@@ -406,7 +407,7 @@ begin
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
 procedure TCustomerForm.LoadData;
 var LAddressField: TField;
@@ -425,28 +426,28 @@ end;
 
 ### 8. Extract Interface / Invert Dependency
 
-**Detectar:** Service ou classe dependendo diretamente de classe concreta (não interface).
+**Detect:** Service or class depending directly on a concrete class (not an interface).
 
-**Antes:**
+**Before:**
 ```pascal
 TOrderService = class
 private
-  FEmailSender: TSmtpEmailSender;      // classe concreta
-  FRepository:  TSQLdb/ZeosOrderRepo;     // classe concreta
+  FEmailSender: TSmtpEmailSender;      // concrete class
+  FRepository:  TSQLdbOrderRepo;     // concrete class
 public
-  constructor Create;  // instancia internamente — impossível testar
+  constructor Create;  // instantiates internally — impossible to test
 end;
 
 constructor TOrderService.Create;
 begin
   FEmailSender := TSmtpEmailSender.Create('smtp.server.com', 587);
-  FRepository  := TSQLdb/ZeosOrderRepo.Create(GetDatabaseConnection);
+  FRepository  := TSQLdbOrderRepo.Create(GetDatabaseConnection);
 end;
 ```
 
-**Depois:**
+**After:**
 ```pascal
-// 1. Extraia interfaces
+// 1. Extract interfaces
 IEmailSender = interface
   ['{GUID}']
   procedure Send(const ATo, ASubject, ABody: string);
@@ -458,7 +459,7 @@ IOrderRepository = interface
   procedure Save(AOrder: TOrder);
 end;
 
-// 2. Injete no construtor — testável e flexível
+// 2. Inject in the constructor — testable and flexible
 TOrderService = class
 private
   FEmailSender: IEmailSender;
@@ -467,7 +468,7 @@ public
   constructor Create(ARepository: IOrderRepository; AEmailSender: IEmailSender);
 end;
 
-// 3. Em testes, injete fakes
+// 3. In tests, inject fakes
 TFakeEmailSender = class(TInterfacedObject, IEmailSender)
   FSentMessages: TStringList;
   procedure Send(const ATo, ASubject, ABody: string);
@@ -476,19 +477,19 @@ end;
 
 ---
 
-### 9. Rename — Nomes Auto-Descritivos
+### 9. Rename — Self-Descriptive Names
 
-**Detectar:** Variáveis como `x`, `tmp`, `data`, `flag`; métodos como `Proc1`, `DoIt`, `Handle`.
+**Detect:** Variables such as `x`, `tmp`, `data`, `flag`; methods such as `Proc1`, `DoIt`, `Handle`.
 
 ```pascal
-// ❌ ANTES
+// ❌ BEFORE
 var x, tmp: Integer;
     s: string;
     flag: Boolean;
 procedure Handle(d: TData);
 function Calc(v: Double): Double;
 
-// ✅ DEPOIS
+// ✅ AFTER
 var LRetryCount, LMaxRetries: Integer;
     LCustomerFullName: string;
     LIsPaymentApproved: Boolean;
@@ -498,15 +499,15 @@ function CalculateShippingCost(AWeightKg: Double): Currency;
 
 ---
 
-### 10. Inline Method — Método Desnecessariamente Delegado
+### 10. Inline Method — Unnecessarily Delegated Method
 
-**Detectar:** Método que apenas chama outro método, sem lógica adicional.
+**Detect:** Method that only calls another method, with no additional logic.
 
 ```pascal
-// ❌ ANTES — delegação desnecessária
+// ❌ BEFORE — unnecessary delegation
 function TOrder.GetTotal: Currency;
 begin
-  Result := CalculateOrderTotal;  // só delega
+  Result := CalculateOrderTotal;  // only delegates
 end;
 
 function TOrder.CalculateOrderTotal: Currency;
@@ -514,7 +515,7 @@ begin
   Result := FSubtotal + FTax - FDiscount;
 end;
 
-// ✅ DEPOIS — apenas um método com nome descritivo
+// ✅ AFTER — a single method with a descriptive name
 function TOrder.GetTotal: Currency;
 begin
   Result := FSubtotal + FTax - FDiscount;
@@ -523,25 +524,25 @@ end;
 
 ---
 
-## 🔄 Processo de Refatoração Seguro
+## 🔄 Safe Refactoring Process
 
 ```
-1. ENTENDER  → Leia e compreenda o código atual
-2. TESTAR    → Escreva/execute testes que cobrem o comportamento atual
-3. PEQUENO   → Faça uma refatoração por vez (não tudo de uma vez)
-4. TESTAR    → Execute os testes novamente — devem continuar passando
-5. COMMIT    → Commit atômico por refatoração (mensagem: "refactor: extract CalculateTax")
-6. REPETIR   → Próxima refatoração
+1. UNDERSTAND → Read and understand the current code
+2. TEST       → Write/run tests that cover the current behavior
+3. SMALL      → Do one refactoring at a time (not everything at once)
+4. TEST       → Run the tests again — they must keep passing
+5. COMMIT     → Atomic commit per refactoring (message: "refactor: extract CalculateTax")
+6. REPEAT     → Next refactoring
 ```
 
-## ✅ Checklist Final
+## ✅ Final Checklist
 
-- [ ] Existe teste cobrindo o comportamento antes de refatorar?
-- [ ] O comportamento observável permanece igual?
-- [ ] Nenhum `with` foi introduzido?
-- [ ] Nenhum número mágico sem nome?
-- [ ] Método resultante tem ≤ 20 linhas?
-- [ ] Nome do método extraído dispensa comentário?
-- [ ] Dependências são agora via interface?
-- [ ] Guard clauses substituem nesting profundo?
-- [ ] Parâmetros em excesso foram agrupados em DTO/Record?
+- [ ] Is there a test covering the behavior before refactoring?
+- [ ] Does the observable behavior stay the same?
+- [ ] Was no `with` introduced?
+- [ ] No unnamed magic numbers?
+- [ ] Does the resulting method have ≤ 20 lines?
+- [ ] Does the extracted method's name make a comment unnecessary?
+- [ ] Are dependencies now via interfaces?
+- [ ] Do guard clauses replace deep nesting?
+- [ ] Were excess parameters grouped into a DTO/Record?

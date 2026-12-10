@@ -2,25 +2,25 @@
   // =========================================================================
   // VS Code — Lazarus Spec Kit
   //
-  // GITHUB COPILOT — Exclusão de Conteúdo
-  // O Copilot Chat (extensão VS Code) usa search.exclude e files.exclude
-  // para determinar o que está no workspace context. Padrões aqui excluem
-  // artefatos compilados e binários do contexto de sugestões e chat.
+  // GITHUB COPILOT — Content Exclusion
+  // Copilot Chat (VS Code extension) uses search.exclude and files.exclude
+  // to determine what is in the workspace context. Patterns here exclude
+  // compiled artifacts and binaries from the suggestion and chat context.
   //
-  // NOTA: Content exclusion oficial do Copilot (completions + inline) é
-  // configurada em Settings > Copilot > Content Exclusion no GitHub.com.
-  // Estas configurações reforçam a exclusão no nível do workspace local.
+  // NOTE: Copilot's official content exclusion (completions + inline) is
+  // configured in Settings > Copilot > Content Exclusion on GitHub.com.
+  // These settings reinforce the exclusion at the local workspace level.
   // =========================================================================
 
   // -------------------------------------------------------------------------
-  // Ocultar do Explorer do VS Code (e do contexto de workspace do Copilot)
+  // Hide from the VS Code Explorer (and from Copilot's workspace context)
   // -------------------------------------------------------------------------
   "files.exclude": {
-    // Documentação e exemplos fora do escopo
+    // Out-of-scope documentation and examples
     "doc": true,
     "examples": true,
 
-    // Saída de compilação Lazarus/FPC
+    // Lazarus/FPC build output
     "**/lib": true,
     "**/units": true,
     "**/*.ppu": true,
@@ -30,7 +30,7 @@
     "**/*.res": true,
     "**/*.rsj": true,
 
-    // Arquivos de sessão Lazarus (estado do IDE)
+    // Lazarus session files (IDE state)
     "**/*.lps": true,
 
     // Backups
@@ -38,21 +38,21 @@
     "**/*.bak": true,
     "**/*.orig": true,
 
-    // Artefatos de sistema operacional
+    // Operating system artifacts
     "**/.DS_Store": true,
     "**/Thumbs.db": true
   },
 
   // -------------------------------------------------------------------------
-  // Excluir da busca (search.exclude estende files.exclude automaticamente)
-  // O Copilot Chat usa o índice de busca do VS Code como base do contexto.
+  // Exclude from search (search.exclude extends files.exclude automatically)
+  // Copilot Chat uses the VS Code search index as the basis for context.
   // -------------------------------------------------------------------------
   "search.exclude": {
-    // Documentação e exemplos fora do escopo
+    // Out-of-scope documentation and examples
     "doc/**": true,
     "examples/**": true,
 
-    // Saída de compilação
+    // Build output
     "**/lib/**": true,
     "**/units/**": true,
     "**/*.ppu": true,
@@ -62,13 +62,13 @@
     "**/*.res": true,
     "**/*.rsj": true,
 
-    // Sessão e backups
+    // Session and backups
     "**/*.lps": true,
     "**/backup/**": true,
     "**/*.bak": true,
     "**/*.orig": true,
 
-    // PDFs e imagens (binários não textuais)
+    // PDFs and images (non-text binaries)
     "*.pdf": true,
     "**/*.png": true,
     "**/*.jpg": true,
@@ -78,7 +78,7 @@
   },
 
   // -------------------------------------------------------------------------
-  // Associações de linguagem — garante syntax highlight correto para Pascal
+  // Language associations — ensures correct syntax highlighting for Pascal
   // -------------------------------------------------------------------------
   "[pascal]": {
     "editor.tabSize": 2,
@@ -93,13 +93,13 @@
   },
 
   // -------------------------------------------------------------------------
-  // Copilot — Instruções de contexto do workspace
-  // Habilita leitura do .github/copilot-instructions.md como contexto global
+  // Copilot — Workspace context instructions
+  // Enables reading .github/copilot-instructions.md as global context
   // -------------------------------------------------------------------------
   "github.copilot.chat.codeGeneration.useInstructionFiles": true,
 
   // -------------------------------------------------------------------------
-  // Excluir arquivos binários de análise do Copilot
+  // Exclude binary files from Copilot analysis
   // -------------------------------------------------------------------------
   "github.copilot.enable": {
     "*": true,

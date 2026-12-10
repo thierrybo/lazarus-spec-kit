@@ -1,68 +1,68 @@
 ---
 name: "FreePascal/Lazarus Code Review"
-description: "Checklist de revisão de código FreePascal/Lazarus — qualidade, segurança, performance, SOLID, memória"
+description: "FreePascal/Lazarus code review checklist — quality, security, performance, SOLID, memory"
 ---
 
 # FreePascal/Lazarus Code Review — Skill
 
-## Checklist Rápido
+## Quick Checklist
 
-### Corretude
-- [ ] Código faz o que deveria fazer
-- [ ] Edge cases tratados (nil, lista vazia, valor zero)
-- [ ] Error handling implementado com exceptions específicas
-- [ ] Sem bugs óbvios
+### Correctness
+- [ ] Code does what it is supposed to do
+- [ ] Edge cases handled (nil, empty list, zero value)
+- [ ] Error handling implemented with specific exceptions
+- [ ] No obvious bugs
 
-### Segurança
-- [ ] Queries SQL parametrizadas (sem concatenação de strings)
-- [ ] Input validado e sanitizado
-- [ ] Sem credenciais ou senhas hardcoded
-- [ ] Sem SQL injection via `Format` ou concatenação em queries
+### Security
+- [ ] Parameterized SQL queries (no string concatenation)
+- [ ] Input validated and sanitized
+- [ ] No hardcoded credentials or passwords
+- [ ] No SQL injection via `Format` or concatenation in queries
 
 ### Performance
-- [ ] Sem queries N+1 (evitar loop com query dentro)
-- [ ] Sem loops desnecessários
-- [ ] Objetos grandes liberados o mais cedo possível
-- [ ] `TObjectList` com `OwnsObjects` configurado corretamente
+- [ ] No N+1 queries (avoid loops with a query inside)
+- [ ] No unnecessary loops
+- [ ] Large objects freed as early as possible
+- [ ] `TObjectList` with `OwnsObjects` configured correctly
 
-### Qualidade de Código
-- [ ] Nomes auto-descritivos seguindo Pascal Guide
-- [ ] DRY — sem código duplicado
-- [ ] SOLID — princípios respeitados
-- [ ] Métodos ≤ 20 linhas
-- [ ] Guard clauses em vez de nesting profundo
+### Code Quality
+- [ ] Self-descriptive names following the Pascal Guide
+- [ ] DRY — no duplicated code
+- [ ] SOLID — principles respected
+- [ ] Methods ≤ 20 lines
+- [ ] Guard clauses instead of deep nesting
 
-### Gerenciamento de Memória
-- [ ] `try/finally` com `Free` para objetos temporários
-- [ ] Interfaces para reference counting automático
-- [ ] `Assigned()` antes de acessar referências que podem ser nil
-- [ ] Destructor `Destroy` com `override` liberando campos owned
-- [ ] Sem memory leaks em caminhos de exception
+### Memory Management
+- [ ] `try/finally` with `Free` for temporary objects
+- [ ] Interfaces for automatic reference counting
+- [ ] `Assigned()` before accessing references that may be nil
+- [ ] `Destroy` destructor with `override` freeing owned fields
+- [ ] No memory leaks on exception paths
 
-### Nomenclatura Pascal
-- [ ] PascalCase para todos os identificadores
-- [ ] Prefixo `T` em classes, `I` em interfaces, `E` em exceptions
-- [ ] Prefixo `F` em campos privados, `A` em parâmetros, `L` em variáveis locais
-- [ ] Units: `Projeto.Camada.Dominio.Funcionalidade.pas`
-- [ ] Componentes: prefixo de 3 letras (`btn`, `edt`, `lbl`, etc.)
+### Pascal Naming
+- [ ] PascalCase for all identifiers
+- [ ] `T` prefix for classes, `I` for interfaces, `E` for exceptions
+- [ ] `F` prefix for private fields, `A` for parameters, `L` for local variables
+- [ ] Units: `Project.Layer.Domain.Feature.pas`
+- [ ] Components: 3-letter prefix (`btn`, `edt`, `lbl`, etc.)
 
-### Testes
-- [ ] Testes unitários para código novo
-- [ ] Edge cases testados
-- [ ] Testes legíveis e manuteníveis
+### Tests
+- [ ] Unit tests for new code
+- [ ] Edge cases tested
+- [ ] Readable and maintainable tests
 
-### Documentação
-- [ ] XMLDoc para métodos e propriedades públicas
-- [ ] Comentários em português quando necessário
-- [ ] Não comentar código auto-explicativo
+### Documentation
+- [ ] XMLDoc for public methods and properties
+- [ ] Comments in English when needed
+- [ ] Do not comment self-explanatory code
 
-## Anti-Patterns a Sinalizar
+## Anti-Patterns to Flag
 
 ```pascal
-// ❌ Números mágicos
+// ❌ Magic numbers
 if ACustomer.Age > 18 then
 
-// ✅ Constantes nomeadas
+// ✅ Named constants
 const MINIMUM_AGE = 18;
 if ACustomer.Age > MINIMUM_AGE then
 
@@ -72,26 +72,26 @@ with AQuery do begin
   Open;
 end;
 
-// ✅ Referência explícita
+// ✅ Explicit reference
 AQuery.SQL.Text := '...';
 AQuery.Open;
 
-// ❌ Catch genérico
+// ❌ Generic catch
 except
   on E: Exception do ShowMessage(E.Message);
 
-// ✅ Exceptions específicas
+// ✅ Specific exceptions
 except
-  on E: EFDDBEngineException do
-    raise EDatabaseException.Create('Falha: ' + E.Message);
+  on E: EDatabaseError do // unit db: base class of all SQLdb errors
+    raise EDatabaseException.Create('Failure: ' + E.Message);
 
-// ❌ Lógica em OnClick
+// ❌ Logic in OnClick
 procedure TfrmMain.btnSaveClick(Sender: TObject);
 begin
-  // 50 linhas de lógica de negócio aqui
+  // 50 lines of business logic here
 end;
 
-// ✅ Delegar para Service
+// ✅ Delegate to a Service
 procedure TfrmMain.btnSaveClick(Sender: TObject);
 begin
   FService.SaveCustomer(GetFormData);
@@ -101,10 +101,10 @@ end;
 function GetItems: TStringList;
 begin
   Result := TStringList.Create;
-  LoadItems(Result); // se LoadItems lançar exception, leak!
+  LoadItems(Result); // if LoadItems raises an exception, leak!
 end;
 
-// ✅ Seguro
+// ✅ Safe
 function GetItems: TStringList;
 begin
   Result := TStringList.Create;
@@ -117,28 +117,28 @@ begin
 end;
 ```
 
-## Guia de Comentários de Review
+## Review Comment Guide
 
 ```
-🔴 BLOQUEANTE: Memory leak — objeto não liberado em caso de exception
-🔴 BLOQUEANTE: SQL injection — query usando concatenação de string
+🔴 BLOCKING: Memory leak — object not freed when an exception occurs
+🔴 BLOCKING: SQL injection — query using string concatenation
 
-🟡 SUGESTÃO: Extrair método — este bloco tem 35 linhas
-🟡 SUGESTÃO: Usar interface em vez de classe concreta (DIP)
+🟡 SUGGESTION: Extract method — this block is 35 lines long
+🟡 SUGGESTION: Use an interface instead of a concrete class (DIP)
 
-🟢 NIT: Renomear variável 'S' para nome descritivo
-🟢 NIT: Preferir guard clause a nesting
+🟢 NIT: Rename variable 'S' to a descriptive name
+🟢 NIT: Prefer a guard clause to nesting
 
-❓ PERGUNTA: O que acontece se ACustomer for nil aqui?
-❓ PERGUNTA: Este objeto é liberado por quem?
+❓ QUESTION: What happens if ACustomer is nil here?
+❓ QUESTION: Who frees this object?
 ```
 
-## Checklist SOLID Específico
+## Specific SOLID Checklist
 
-| Princípio | Verificar |
+| Principle | Check |
 |-----------|-----------|
-| **SRP** | Classe tem UMA responsabilidade? Service não faz acesso a dados? |
-| **OCP** | Novas funcionalidades adicionam classes, não modificam existentes? |
-| **LSP** | Qualquer implementação da interface funciona no lugar da outra? |
-| **ISP** | Interface não tem métodos que implementadores não usam? |
-| **DIP** | Constructor recebe interfaces, não classes concretas? |
+| **SRP** | Does the class have ONE responsibility? Does the Service avoid data access? |
+| **OCP** | Do new features add classes rather than modify existing ones? |
+| **LSP** | Does any implementation of the interface work in place of another? |
+| **ISP** | Does the interface avoid methods that implementers don't use? |
+| **DIP** | Does the constructor receive interfaces, not concrete classes? |

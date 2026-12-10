@@ -1,12 +1,12 @@
-# Plano Técnico: [Nome da Feature]
+# Technical Plan: [Feature Name]
 
-## Visão Geral
+## Overview
 
-<!-- Resumo de como a feature será implementada tecnicamente -->
+<!-- Summary of how the feature will be implemented technically -->
 
-## Arquitetura
+## Architecture
 
-### Diagrama de Camadas
+### Layer Diagram
 
 ```
 Presentation (LCL / Web Form)
@@ -21,71 +21,71 @@ Domain (Entity + Interface)
 Infrastructure (Repository SQLdb/Zeos)
 ```
 
-### Sequência de Operação
+### Operation Sequence
 
 ```
-[Form] → chama → [Service.Create()] → valida → [Repository.Insert()] → [DB]
+[Form] → calls → [Service.Create()] → validates → [Repository.Insert()] → [DB]
 ```
 
-## Componentes a Criar
+## Components to Create
 
 ### Domain Layer
 
-| Arquivo | Tipo | Descrição |
+| File | Type | Description |
 |---------|------|-----------|
-| `*.Domain.[X].Entity.pas` | Entidade | Classe com propriedades e validações de domínio |
-| `*.Domain.[X].Repository.Intf.pas` | Interface | Contrato abstrato de acesso a dados |
+| `*.Domain.[X].Entity.pas` | Entity | Class with properties and domain validations |
+| `*.Domain.[X].Repository.Intf.pas` | Interface | Abstract data access contract |
 
 ### Application Layer
 
-| Arquivo | Tipo | Descrição |
+| File | Type | Description |
 |---------|------|-----------|
-| `*.Application.[X].Service.Intf.pas` | Interface | Contrato do service |
-| `*.Application.[X].Service.pas` | Service | Lógica de negócio independente com constructor injection |
+| `*.Application.[X].Service.Intf.pas` | Interface | Service contract |
+| `*.Application.[X].Service.pas` | Service | Independent business logic with constructor injection |
 
 ### Infrastructure Layer
 
-| Arquivo | Tipo | Descrição |
+| File | Type | Description |
 |---------|------|-----------|
-| `*.Infra.[X].Repository.pas` | Repository | Implementação SQLdb / Zeos do repository abstrato |
-| `*.Infra.Factory.pas` | Factory | Factory method para construir service e repassar a dependência (repository) |
+| `*.Infra.[X].Repository.pas` | Repository | SQLdb / Zeos implementation of the abstract repository |
+| `*.Infra.Factory.pas` | Factory | Factory method to build the service and pass in its dependency (repository) |
 
 ### Presentation Layer
 
-| Arquivo | Tipo | Descrição |
+| File | Type | Description |
 |---------|------|-----------|
-| `*.Presentation.[X].List.pas` | Form LCL | Tela de listagem/pesquisa nativa |
-| `*.Presentation.[X].Edit.pas` | Form LCL | Tela de inclusão/edição de dados |
+| `*.Presentation.[X].List.pas` | LCL Form | Native list/search screen |
+| `*.Presentation.[X].Edit.pas` | LCL Form | Data create/edit screen |
 
-## Dependências entre Componentes
+## Dependencies between Components
 
 ```
 [Edit Form] → IService → IRepository → TSQLConnection / TZConnection
 ```
 
-## Migração de Banco de Dados
+## Database Migration
 
 ```sql
--- Migration: YYYY-MM-DD_create_[tabela]
-CREATE TABLE [tabela] (
+-- Migration: YYYY-MM-DD_create_[table]
+CREATE TABLE [table] (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  -- campos
+  -- fields
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME
 );
 ```
 
-## Riscos e Considerações
+## Risks and Considerations
 
-- [Risco 1 e como mitigar]
-- [Risco 2 e como mitigar]
+- [Risk 1 and how to mitigate it]
+- [Risk 2 and how to mitigate it]
 
-## Checklist de Conformidade
+## Compliance Checklist
 
-- [ ] Segue SOLID (SRP, OCP, LSP, ISP, DIP)
-- [ ] Clean code (métodos ≤ 20 linhas, nomes descritivos)
-- [ ] Convenções de Pascal para FPC (prefixos T, I, E, F, A, L)
-- [ ] Documentação de APIs públicas
-- [ ] Try/finally imediato para todo objeto temporário alocado
-- [ ] Guard clauses em vez de loops de indentação pesada
-- [ ] Sem `with`, sem declarações visuais globais não controladas
+- [ ] Follows SOLID (SRP, OCP, LSP, ISP, DIP)
+- [ ] Clean code (methods ≤ 20 lines, descriptive names)
+- [ ] Pascal conventions for FPC (T, I, E, F, A, L prefixes)
+- [ ] Public API documentation
+- [ ] Immediate try/finally for every allocated temporary object
+- [ ] Guard clauses instead of deeply indented loops
+- [ ] No `with`, no uncontrolled global visual declarations

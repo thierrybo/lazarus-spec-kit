@@ -1,26 +1,26 @@
 # ===========================================================================
 # .geminiignore — Lazarus Spec Kit
 #
-# Controla quais arquivos o Gemini CLI exclui ao:
-#   • Montar o directory tree do projeto (context.includeDirectoryTree)
-#   • Resolver referências @arquivo na conversa
-#   • Varrer GEMINI.md em subdiretórios
+# Controls which files the Gemini CLI excludes when:
+#   • Building the project directory tree (context.includeDirectoryTree)
+#   • Resolving @file references in the conversation
+#   • Scanning GEMINI.md in subdirectories
 #
-# Respeitado por default via:
-#   context.fileFiltering.respectGeminiIgnore = true (padrão)
+# Respected by default via:
+#   context.fileFiltering.respectGeminiIgnore = true (default)
 #
-# Sintaxe idêntica ao .gitignore (suporta **, *, ?, !, #).
-# O Gemini CLI já herda o .gitignore — este arquivo adiciona padrões
-# específicos para otimizar o contexto do modelo.
+# Same syntax as .gitignore (supports **, *, ?, !, #).
+# The Gemini CLI already inherits .gitignore — this file adds patterns
+# specific to optimizing the model's context.
 #
 # Docs: https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md
 # ===========================================================================
 
 
 # ---------------------------------------------------------------------------
-# Saída de compilação Lazarus/FPC (binários)
-# PPU = Pascal Pre-compiled Unit: análogo a .class no Java.
-# Nenhum desses formatos contém informação legível ou útil ao Gemini.
+# Lazarus/FPC build output (binaries)
+# PPU = Pascal Pre-compiled Unit: similar to .class in Java.
+# None of these formats contain information readable or useful to Gemini.
 # ---------------------------------------------------------------------------
 **/*.ppu
 **/*.o
@@ -30,13 +30,13 @@
 **/*.rsj
 
 # ---------------------------------------------------------------------------
-# Diretórios completos de saída do compilador
+# Entire compiler output directories
 # ---------------------------------------------------------------------------
 **/lib/
 **/units/
 
 # ---------------------------------------------------------------------------
-# Backups automáticos do Lazarus IDE
+# Lazarus IDE automatic backups
 # ---------------------------------------------------------------------------
 **/backup/
 **/*.bak
@@ -44,9 +44,9 @@
 **/*.lps
 
 # ---------------------------------------------------------------------------
-# Binários pesados não textuais
-# Com 1M de tokens de contexto, o Gemini suportaria o PDF, mas ele seria
-# ineficiente — prefer que o conteúdo semântico venha dos .md e .pas.
+# Heavy non-text binaries
+# With 1M tokens of context, Gemini could handle the PDF, but it would be
+# inefficient — prefer semantic content coming from the .md and .pas files.
 # ---------------------------------------------------------------------------
 *.pdf
 **/*.png
@@ -56,13 +56,13 @@
 **/*.ico
 
 # ---------------------------------------------------------------------------
-# Pastas fora do escopo de implementação
+# Folders outside the implementation scope
 # ---------------------------------------------------------------------------
 /doc/
 /examples/
 
 # ---------------------------------------------------------------------------
-# Artefatos de sistema operacional
+# Operating system artifacts
 # ---------------------------------------------------------------------------
 **/.DS_Store
 **/Thumbs.db

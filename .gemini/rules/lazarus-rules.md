@@ -1,98 +1,98 @@
 ---
-description: "Regras de desenvolvimento FreePascal/Lazarus (Object Pascal) — Convenções, SOLID, Clean Code"
+description: "FreePascal/Lazarus (Object Pascal) development rules — Conventions, SOLID, Clean Code"
 globs: ["**/*.pas", "**/*.pp", "**/*.lpr", "**/*.lpk", "**/*.lfm"]
 alwaysApply: false
 ---
 
-# Regras Lazarus — Antigravity / Gemini
+# Lazarus Rules — Antigravity / Gemini
 
-Consulte `AGENTS.md` na raiz do projeto para a referência completa.
+See `AGENTS.md` at the project root for the full reference.
 
-## Ativacao de Skill de Migracao
+## Migration Skill Activation
 
-Quando o pedido mencionar migracao Delphi -> Lazarus, conversao IntraWeb, FireDAC -> Zeos,
-DFM -> LFM, ajuste de `System.*`/`VCL.*`, ou comando `RETOMAR` de migracao:
+When the request mentions a Delphi -> Lazarus migration, IntraWeb conversion, FireDAC -> Zeos,
+DFM -> LFM, adjusting `System.*`/`VCL.*`, or the migration `RESUME` command:
 
-- Ativar skill completa: `.gemini/skills/delphi-lazarus-migration/SKILL.md`
-- Se o usuario pedir versao enxuta/checklist rapido: `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
-- Respeitar regra de equivalencia funcional (sem refatorar regra de negocio)
+- Activate the full skill: `.gemini/skills/delphi-lazarus-migration/SKILL.md`
+- If the user asks for a lean version/quick checklist: `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
+- Respect the functional equivalence rule (no refactoring of business rules)
 
-### Prioridade Automatica da Versao Quick
+### Automatic Priority of the Quick Version
 
-Se o prompt contiver termos como `curto`, `resumo`, `rapido`, `checklist`,
-`versao curta` ou `objetivo`, priorizar:
+If the prompt contains terms such as `short`, `summary`, `quick`, `checklist`,
+`short version` or `objective`, prioritize:
 
 - `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
 
-Se o usuario pedir detalhamento completo, voltar para:
+If the user asks for full detail, switch back to:
 
 - `.gemini/skills/delphi-lazarus-migration/SKILL.md`
 
-## Resumo de Convenções
+## Conventions Summary
 
-- **PascalCase** para identificadores, palavras reservadas em minúsculas
-- Prefixos obrigatórios: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (campos), `A` (parâmetros), `L` (variáveis locais)
-- Units: `NomeProjeto.Camada.Dominio.Funcionalidade.pas`
-- Componentes em forms: prefixo de 3 letras (`btn`, `edt`, `lbl`, `cmb`, etc.)
+- **PascalCase** for identifiers, reserved words in lowercase
+- Mandatory prefixes: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (fields), `A` (parameters), `L` (local variables)
+- Units: `ProjectName.Layer.Domain.Feature.pas`
+- Components in forms: 3-letter prefix (`btn`, `edt`, `lbl`, `cmb`, etc.)
 
-## Princípios SOLID
+## SOLID Principles
 
-1. **SRP** — Uma classe = uma responsabilidade. Separar Validator, Repository, Service
-2. **OCP** — Extensão via interfaces, não modificação de classes existentes
-3. **LSP** — Subtipos substituíveis pelo tipo base
-4. **ISP** — Interfaces pequenas e coesas (IReadable, IWritable separados)
-5. **DIP** — Depender de interfaces, constructor injection para dependências
+1. **SRP** — One class = one responsibility. Separate Validator, Repository, Service
+2. **OCP** — Extension via interfaces, not modification of existing classes
+3. **LSP** — Subtypes substitutable for the base type
+4. **ISP** — Small, cohesive interfaces (IReadable, IWritable separated)
+5. **DIP** — Depend on interfaces, constructor injection for dependencies
 
 ## Clean Code
 
-- Métodos ≤ 20 linhas (ideal: 5-10)
-- Nomes auto-descritivos (verbos para métodos, substantivos para properties)
-- Guard clauses em vez de nesting profundo
-- Constantes nomeadas em vez de números mágicos
-- Try/except focado com exceptions específicas
-- Try/finally para gerenciamento de memória
+- Methods ≤ 20 lines (ideal: 5-10)
+- Self-descriptive names (verbs for methods, nouns for properties)
+- Guard clauses instead of deep nesting
+- Named constants instead of magic numbers
+- Focused try/except with specific exceptions
+- Try/finally for memory management
 
-## Padrões Lazarus vs Delphi (Evite Delphi-ismos)
+## Lazarus vs Delphi Patterns (Avoid Delphi-isms)
 
-- **UI:** Sempre `.lfm`, rejeite `.dfm`.
-- **Interfaces:** Inclua GUID (`['{GUID}']`) e evite usar `override` ao implementar métodos da interface na classe.
-- **Generics:** Use `specialize TFPGList<T>` (unit `fgl`) preferencialmente.
-- **Bibliotecas:** Prefira `FpJSON` a `System.JSON`. Use `DefaultFormatSettings` (sysutils) no lugar de opções Windows-only.
+- **UI:** Always `.lfm`, reject `.dfm`.
+- **Interfaces:** Include a GUID (`['{GUID}']`) and avoid using `override` when implementing interface methods in the class.
+- **Generics:** Prefer `specialize TFPGList<T>` (`fgl` unit).
+- **Libraries:** Prefer `FpJSON` over `System.JSON`. Use `DefaultFormatSettings` (sysutils) instead of Windows-only options.
 
-## Proibições
+## Prohibitions
 
 - ❌ `with` statement
-- ❌ Variáveis globais
-- ❌ Lógica de negócio em event handlers de forms
-- ❌ Catch genérico (`except on E: Exception`)
+- ❌ Global variables
+- ❌ Business logic in form event handlers
+- ❌ Generic catch (`except on E: Exception`)
 - ❌ God classes / God units
-- ❌ Strings hardcoded
-- ❌ Ignorar `Free` de objetos temporários
+- ❌ Hardcoded strings
+- ❌ Ignoring `Free` on temporary objects
 
-## Arquitetura em Camadas
+## Layered Architecture
 
 ```
-Domain → Entidades, Value Objects, Interfaces
+Domain → Entities, Value Objects, Interfaces
 Application → Services, Use Cases, DTOs
 Infrastructure → Repositories (SQLdb/Zeos), APIs
-Presentation → Forms LCL, ViewModels
+Presentation → LCL Forms, ViewModels
 ```
 
-Regra: `Presentation → Application → Domain ← Infrastructure`
+Rule: `Presentation → Application → Domain ← Infrastructure`
 
 ## Frameworks
 
-Consulte skills específicas para cada framework:
+See the specific skills for each framework:
 
-- **Horse:** `.gemini/skills/horse-framework/SKILL.md` — APIs REST minimalistas (Express-like)
-- **Intraweb:** `.gemini/skills/intraweb-framework/SKILL.md` — Desenvolvimento web (LCL for the Web) stateful
-- **ACBr:** `.gemini/skills/acbr-components/SKILL.md` — Bibliotecas Fiscais/Automação Comercial
-- **Firebird Database:** `.gemini/skills/firebird-database/SKILL.md` — Conexão, PSQL, generators, transactions
-- **PostgreSQL Database:** `.gemini/skills/postgresql-database/SKILL.md` — Conexão, PL/pgSQL, UPSERT, JSONB, full-text search
-- **MySQL Database:** `.gemini/skills/mysql-database/SKILL.md` — Conexão, AUTO_INCREMENT, UPSERT, JSON, stored procedures
+- **Horse:** `.gemini/skills/horse-framework/SKILL.md` — Minimalist REST APIs (Express-like)
+- **Intraweb:** `.gemini/skills/intraweb-framework/SKILL.md` — Stateful web development (LCL for the Web)
+- **ACBr:** `.gemini/skills/acbr-components/SKILL.md` — Fiscal/Commercial Automation Libraries
+- **Firebird Database:** `.gemini/skills/firebird-database/SKILL.md` — Connection, PSQL, generators, transactions
+- **PostgreSQL Database:** `.gemini/skills/postgresql-database/SKILL.md` — Connection, PL/pgSQL, UPSERT, JSONB, full-text search
+- **MySQL Database:** `.gemini/skills/mysql-database/SKILL.md` — Connection, AUTO_INCREMENT, UPSERT, JSON, stored procedures
 - **Threading:** `.gemini/skills/threading/SKILL.md` — TThread, Synchronize/Queue, thread-safety
 - **TDD (FPCUnit):** `.gemini/skills/tdd-fpcunit/SKILL.md` — Test-Driven Development, Fakes, FPCUnit
-- **Clean Code:** `.gemini/skills/clean-code/SKILL.md` — Padrões pragmáticos de código limpo
-- **Code Review:** `.gemini/skills/code-review/SKILL.md` — Checklist de revisão de código
-- **Delphi -> Lazarus Migration:** `.gemini/skills/delphi-lazarus-migration/SKILL.md` — Migração com equivalência funcional e checkpoint
-- **Delphi -> Lazarus Migration (Quick):** `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md` — Versão curta baseada em checklist
+- **Clean Code:** `.gemini/skills/clean-code/SKILL.md` — Pragmatic clean code patterns
+- **Code Review:** `.gemini/skills/code-review/SKILL.md` — Code review checklist
+- **Delphi -> Lazarus Migration:** `.gemini/skills/delphi-lazarus-migration/SKILL.md` — Migration with functional equivalence and checkpoints
+- **Delphi -> Lazarus Migration (Quick):** `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md` — Short checklist-based version

@@ -1,43 +1,43 @@
 # Claude Skills
 
-Este diretório mantém as skills do projeto no formato adotado para o Claude.
+This directory holds the project's skills in the format adopted for Claude.
 
-## Padrão do repositório
+## Repository convention
 
-- Cada skill fica em `.claude/skills/<skill-slug>/SKILL.md`
-- O mesmo `<skill-slug>` deve existir em `.gemini/skills/<skill-slug>/SKILL.md`
-- O conteúdo das skills de Claude e Gemini deve permanecer sincronizado
+- Each skill lives in `.claude/skills/<skill-slug>/SKILL.md`
+- The same `<skill-slug>` must exist in `.gemini/skills/<skill-slug>/SKILL.md`
+- The content of the Claude and Gemini skills must stay in sync
 
-## Ativação de Skills de Migração
+## Activating the Migration Skills
 
-Para pedidos com termos como "migrar Delphi para Lazarus", "IntraWeb", "FireDAC para Zeos",
-"DFM para LFM" ou "RETOMAR" em contexto de migração:
+For requests with terms such as "migrate Delphi to Lazarus", "IntraWeb", "FireDAC to Zeos",
+"DFM to LFM" or "RESUME" in a migration context:
 
-- Use `.claude/skills/delphi-lazarus-migration/SKILL.md` para fluxo completo
-- Use `.claude/skills/delphi-lazarus-migration-quick/SKILL.md` para checklist curto
+- Use `.claude/skills/delphi-lazarus-migration/SKILL.md` for the full workflow
+- Use `.claude/skills/delphi-lazarus-migration-quick/SKILL.md` for the short checklist
 
-Guardrails obrigatórios:
-- sem refatorar regra de negócio
-- sem corrigir SQL/tabelas/colunas
-- sem alterar funcionalidade
-- atualizar `migration_log.md` por arquivo migrado
+Mandatory guardrails:
+- no refactoring of business rules
+- no fixing of SQL/tables/columns
+- no changes to functionality
+- update `migration_log.md` for each migrated file
 
-### Prioridade Automática da Versão Quick
+### Automatic Priority of the Quick Version
 
-Se o prompt contiver termos como "curto", "resumo", "rápido", "checklist",
-"versão curta" ou "objetivo", priorize:
+If the prompt contains terms such as "short", "summary", "quick", "checklist",
+"short version" or "objective", prioritize:
 
 - `.claude/skills/delphi-lazarus-migration-quick/SKILL.md`
 
-Se o usuário pedir detalhamento completo, use:
+If the user asks for full detail, use:
 
 - `.claude/skills/delphi-lazarus-migration/SKILL.md`
 
-## Empacotamento
+## Packaging
 
-Para subir uma skill no Claude, compacte a pasta da skill inteira, mantendo a pasta da skill como raiz do arquivo compactado.
+To upload a skill to Claude, zip the entire skill folder, keeping the skill folder as the root of the archive.
 
-Exemplo:
+Example:
 
 ```text
 firebird-database.zip
@@ -45,6 +45,6 @@ firebird-database.zip
     └── SKILL.md
 ```
 
-## Observação
+## Note
 
-Embora parte da documentação pública do Claude cite `Skill.md`, a especificação aberta e os exemplos oficiais do Anthropic usam `SKILL.md`. O projeto adota `SKILL.md` para manter consistência entre Claude, Gemini e o ecossistema Agent Skills.
+Although part of Claude's public documentation mentions `Skill.md`, the open specification and Anthropic's official examples use `SKILL.md`. The project adopts `SKILL.md` to stay consistent across Claude, Gemini and the Agent Skills ecosystem.

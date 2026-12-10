@@ -1,54 +1,54 @@
 ---
 name: "Delphi to Lazarus Migration (Quick)"
-description: "Versao curta para migracao Delphi/IntraWeb -> Lazarus com equivalencia funcional. Foco em checklist objetivo, sem refatoracao e com checkpoint de progresso."
+description: "Short version for Delphi/IntraWeb -> Lazarus migration with functional equivalence. Focus on an objective checklist, no refactoring and with progress checkpoints."
 ---
 
 # Delphi to Lazarus Migration (Quick)
 
-Use quando o usuario quiser migracao rapida e objetiva de Delphi para Lazarus, incluindo IntraWeb, FireDAC -> Zeos ou DFM -> LFM.
+Use when the user wants a quick and objective migration from Delphi to Lazarus, including IntraWeb, FireDAC -> Zeos or DFM -> LFM.
 
-## Trigger Rapido
+## Quick Trigger
 
-- "migrar Delphi para Lazarus"
-- "converter IntraWeb"
-- "trocar FireDAC por Zeos"
-- "converter DFM para LFM"
-- "RETOMAR" em contexto de migracao
+- "migrate Delphi to Lazarus"
+- "convert IntraWeb"
+- "replace FireDAC with Zeos"
+- "convert DFM to LFM"
+- "RESUME" in a migration context
 
-## Regras Inegociaveis
+## Non-Negotiable Rules
 
-1. Nao refatorar logica.
-2. Nao corrigir SQL ou nomes de schema.
-3. Nao alterar funcionalidade.
-4. Nao criar .ini de banco.
-5. Atualizar migration_log.md apos cada arquivo.
+1. Do not refactor logic.
+2. Do not fix SQL or schema names.
+3. Do not change functionality.
+4. Do not create a database .ini.
+5. Update migration_log.md after each file.
 
-## Checklist Minimo
+## Minimum Checklist
 
-1. Ler/criar migration_log.md.
-2. Migrar arquivos-base: .dpr -> .lpr, .dproj -> .lpi, .dfm -> .lfm.
-3. Adicionar em cada .pas:
+1. Read/create migration_log.md.
+2. Migrate base files: .dpr -> .lpr, .dproj -> .lpi, .dfm -> .lfm.
+3. Add to each .pas:
 
 ```pascal
 {$mode delphiunicode}
 {$codepage utf8}
 ```
 
-4. Converter FireDAC -> Zeos (TFDConnection/Query/etc para TZ*).
-5. Ajustar units Delphi (System.* / VCL.*) para FPC/Lazarus.
-6. Compilar e registrar status final no log.
+4. Convert FireDAC -> Zeos (TFDConnection/Query/etc to TZ*).
+5. Adjust Delphi units (System.* / VCL.*) to FPC/Lazarus.
+6. Compile and record the final status in the log.
 
-## Ordem Recomendada
+## Recommended Order
 
 1. servercontroller
 2. usersessionunit
 3. udm (DB)
-4. demais forms/units
+4. other forms/units
 
-## Resultado Esperado
+## Expected Result
 
-Entregar sempre:
-- arquivos convertidos
-- pendencias/riscos
-- proximo passo
-- status do migration_log.md
+Always deliver:
+- converted files
+- open issues/risks
+- next step
+- migration_log.md status

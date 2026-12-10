@@ -1,72 +1,72 @@
-# Tarefas: [Nome da Feature]
+# Tasks: [Feature Name]
 
-## Legenda
+## Legend
 
-- `[ ]` — Pendente
-- `[/]` — Em progresso
-- `[x]` — Concluída
+- `[ ]` — Pending
+- `[/]` — In progress
+- `[x]` — Done
 
 ## 1. Domain Layer
 
-- [ ] Criar entidade `T[Nome]` em `*.Domain.[X].Entity.pas`
-  - [ ] Definir propriedades e validações de domínio
-  - [ ] Criar enum `T[Nome]Status` ou relacionados
-  - [ ] Documentar propriedades vitais
+- [ ] Create entity `T[Name]` in `*.Domain.[X].Entity.pas`
+  - [ ] Define properties and domain validations
+  - [ ] Create enum `T[Name]Status` or related types
+  - [ ] Document key properties
 
-- [ ] Criar interface contratual `I[Nome]Repository` em `*.Domain.[X].Repository.Intf.pas`
-  - [ ] Assinar métodos CRUD padrão (FindById, FindAll, Insert, Update, Delete)
-  - [ ] Incluir consultas específicas requeridas pela engine
+- [ ] Create contract interface `I[Name]Repository` in `*.Domain.[X].Repository.Intf.pas`
+  - [ ] Declare standard CRUD methods (FindById, FindAll, Insert, Update, Delete)
+  - [ ] Include specific queries required by the engine
 
 ## 2. Application Layer
 
-- [ ] Criar interface do service `I[Nome]Service` em `*.Application.[X].Service.Intf.pas`
-  - [ ] Mapear as assinaturas blindadas de UI
+- [ ] Create service interface `I[Name]Service` in `*.Application.[X].Service.Intf.pas`
+  - [ ] Map the UI-shielded signatures
 
-- [ ] Criar service concreto `T[Nome]Service` em `*.Application.[X].Service.pas`
-  - [ ] Constructor Injection obrigatório com dependência em `I[Nome]Repository`
-  - [ ] Implementar validações de negócio isoladas
-  - [ ] Guard clauses focadas
-  - [ ] Blocos ≤ 20 linhas (Clean Code)
+- [ ] Create concrete service `T[Name]Service` in `*.Application.[X].Service.pas`
+  - [ ] Mandatory Constructor Injection with a dependency on `I[Name]Repository`
+  - [ ] Implement isolated business validations
+  - [ ] Focused guard clauses
+  - [ ] Blocks ≤ 20 lines (Clean Code)
 
 ## 3. Infrastructure Layer
 
-- [ ] Criar repository `T[Nome]Repository` em `*.Infra.[X].Repository.pas`
-  - [ ] Codificar a implementação de `I[Nome]Repository` focando no SQLdb / ZeosLib
-  - [ ] Proteger as Query temporárias nativas (`TSQLQuery`/`TZQuery`) com Try/Finally no uso local
-  - [ ] Parametrizar a passagem de SQL Strings 100% blindado contra SLQ Injection, nunca concatenando strings
+- [ ] Create repository `T[Name]Repository` in `*.Infra.[X].Repository.pas`
+  - [ ] Code the `I[Name]Repository` implementation targeting SQLdb / ZeosLib
+  - [ ] Protect native temporary Queries (`TSQLQuery`/`TZQuery`) with Try/Finally in local use
+  - [ ] Parameterize SQL strings, 100% shielded against SQL Injection, never concatenating strings
 
-- [ ] Atualizar o registro da Factory em `*.Infra.Factory.pas`
-  - [ ] Configurar método `Create[Nome]Repository`
-  - [ ] Configurar injeção natural em `Create[Nome]Service`
+- [ ] Update the Factory registration in `*.Infra.Factory.pas`
+  - [ ] Configure the `Create[Name]Repository` method
+  - [ ] Configure natural injection in `Create[Name]Service`
 
-- [ ] Setup do Banco de Dados
-  - [ ] Preparar a migração
-  - [ ] Executar contra o schema dev
+- [ ] Database Setup
+  - [ ] Prepare the migration
+  - [ ] Run it against the dev schema
 
 ## 4. Presentation Layer
 
-- [ ] Criar LCL Form para a Listagem `Tfrm[Nome]List` em `*.Presentation.[X].List.pas`
-  - [ ] PageControl e navegação por abas
-  - [ ] Exibição formatada em DBGrid nativa ou StringGrid customizada
-  - [ ] Botões base LCL de fluxo de estado
+- [ ] Create the LCL Form for the List `Tfrm[Name]List` in `*.Presentation.[X].List.pas`
+  - [ ] PageControl and tab navigation
+  - [ ] Formatted display in a native DBGrid or custom StringGrid
+  - [ ] Base LCL state-flow buttons
 
-- [ ] Criar LCL Form para as Edições (CRUD) `Tfrm[Nome]Edit` em `*.Presentation.[X].Edit.pas`
-  - [ ] Vincular lógica puramente à resposta do Service via Interface
-  - [ ] Travar persistência através dos eventos do Form base
-  - [ ] Notificar erros isoladamente por blocos de Exception tipados
+- [ ] Create the LCL Form for Editing (CRUD) `Tfrm[Name]Edit` in `*.Presentation.[X].Edit.pas`
+  - [ ] Bind logic purely to the Service response via Interface
+  - [ ] Lock persistence through the base Form events
+  - [ ] Report errors separately through typed Exception blocks
 
-## 5. Testes
+## 5. Tests
 
-- [ ] Inicializar bateria unitária FPCUnit no projeto de Testes correspondente
-  - [ ] Validar comportamento padrão (happy path)
-  - [ ] Validar comportamento de exceções geradas pelo Service de domínio
-  - [ ] Interceptar Memory Leaks na Suite LCL TestRunner
+- [ ] Initialize the FPCUnit unit test suite in the corresponding Tests project
+  - [ ] Validate default behavior (happy path)
+  - [ ] Validate the behavior of exceptions raised by the domain Service
+  - [ ] Catch Memory Leaks in the LCL TestRunner Suite
 
-- [ ] Mock de Infraestrutura
-  - [ ] Fake Repository implementando `I[Nome]Repository` para os testes
+- [ ] Infrastructure Mock
+  - [ ] Fake Repository implementing `I[Name]Repository` for the tests
 
-## 6. Revisão Final
+## 6. Final Review
 
-- [ ] Registrar acesso ao form novo
-  - [ ] Code review com foco na independência LCL
-  - [ ] Commit e Push finalizando Spec
+- [ ] Register access to the new form
+  - [ ] Code review focused on LCL independence
+  - [ ] Commit and Push to finalize the Spec

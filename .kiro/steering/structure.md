@@ -1,38 +1,38 @@
-# Estrutura e Convenções — FreePascal/Lazarus
+# Structure and Conventions — FreePascal/Lazarus
 
-## Arquitetura em Camadas
+## Layered Architecture
 
 ```
 src/
-├── Domain/           ← Entidades, Value Objects, Interfaces de repositório
+├── Domain/           ← Entities, Value Objects, Repository interfaces
 ├── Application/      ← Services, Use Cases, DTOs
-├── Infrastructure/   ← Implementações concretas, componentes SQLdb, conexões Zeos
-└── Presentation/     ← Forms nativos LCL e IntraWeb `TIWAppForm`, ViewModels
+├── Infrastructure/   ← Concrete implementations, SQLdb components, Zeos connections
+└── Presentation/     ← Native LCL Forms and IntraWeb `TIWAppForm`, ViewModels
 ```
 
-## Regra de Dependência
+## Dependency Rule
 
 ```
 Presentation → Application → Domain ← Infrastructure
 ```
 
-- **Domain** nunca conhece a infraestrutura local (exemplo, SQLdb). Possui interfaces declarativas.
-- **Application** orquestra fluxos e depende primariamente do Domínio.
-- **Infrastructure** provê as injeções concretas requeridas nos contratos estritos.
-- **Presentation** aciona unicamente fluxos da Application layer (nunca disparando queries ou comandos DB diretos através dos Form events dos botões LCL `OnClick`).
+- **Domain** never knows the local infrastructure (e.g. SQLdb). It holds declarative interfaces.
+- **Application** orchestrates flows and depends primarily on the Domain.
+- **Infrastructure** provides the concrete injections required by the strict contracts.
+- **Presentation** only triggers Application layer flows (never firing queries or direct DB commands through the Form events of LCL `OnClick` buttons).
 
-## Nomenclatura de Units
+## Unit Naming
 
-### Padrão
+### Pattern
 ```
-{Projeto}.{Camada}.{Domínio}.{Funcionalidade}.pas
+{Project}.{Layer}.{Domain}.{Feature}.pas
 ```
 
-*(Exemplo: `MeuApp.Domain.Customer.Entity.pas`, `MeuApp.Presentation.Customer.Edit.pas`)*
+*(Example: `MyApp.Domain.Customer.Entity.pas`, `MyApp.Presentation.Customer.Edit.pas`)*
 
-## Nomenclatura Padrão de Componentes LCL em Forms
+## Standard Naming of LCL Components in Forms
 
-| Componente LCL | Padrão (Prefixo) |
+| LCL Component | Pattern (Prefix) |
 |---|---|
 | TButton | btn |
 | TEdit | edt |
@@ -43,6 +43,6 @@ Presentation → Application → Domain ← Infrastructure
 | TSQLQuery / TZQuery | qry |
 | TSQLConnection | con |
 
-## Seções FPC da Unit
+## FPC Unit Sections
 
-O escopo do `interface` e do `implementation` deve ser usado cirurgicamente, evitando criar funções vazadas globais ou Units poluídas no contexto de `uses`. Toda referência utilitária que possa ser carregada diretamente nas classes locais da implementação, que fique nas uses exclusivas do `implementation`.
+The `interface` and `implementation` scopes must be used surgically, avoiding leaking global functions or polluting Units in the `uses` context. Any utility reference that can be loaded directly by the local implementation classes should go in the `implementation`-only uses.
