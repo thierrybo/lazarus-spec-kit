@@ -26,7 +26,7 @@ Use this skill when the user asks for refactoring, code review or removal of cod
 
 ### 1. Extract Method — Long Method
 
-**Detect:** Method with more than 20 lines or that needs comments to explain its blocks.
+**Detect:** Method with more than 20 statements or that needs comments to explain its blocks.
 
 **Before:**
 ```pascal
@@ -541,7 +541,7 @@ end;
 - [ ] Does the observable behavior stay the same?
 - [ ] Was no `with` introduced?
 - [ ] No unnamed magic numbers?
-- [ ] Does the resulting method have ≤ 20 lines?
+- [ ] Does the resulting method have ≤ 20 statements?
 - [ ] Does the extracted method's name make a comment unnecessary?
 - [ ] Are dependencies now via interfaces?
 - [ ] Do guard clauses replace deep nesting?

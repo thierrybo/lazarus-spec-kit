@@ -330,7 +330,7 @@ type
 
 ### 1. Short Methods
 
-- Maximum **20 lines** per method.
+- Maximum **20 statements** per method, ideally 5 to 10. Count only the lines in the body that contain a statement. Leave out the header, the `var` section, lines containing only `begin`, `end` or `else`, blank lines and comments.
 
 ### 2. Self-Descriptive Names
 

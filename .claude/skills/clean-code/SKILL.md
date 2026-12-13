@@ -35,7 +35,7 @@ description: "Pragmatic clean code patterns for FreePascal/Lazarus — concise, 
 
 | Rule | Description |
 |-------|-----------|
-| **Short** | Maximum 20 lines, ideally 5-10 |
+| **Short** | Maximum 20 statements, ideally 5 to 10. Count only the lines in the body that contain a statement. Leave out the header, the `var` section, lines containing only `begin`, `end` or `else`, blank lines and comments. |
 | **One Thing** | Does one thing and does it well |
 | **One Level** | One level of abstraction per method |
 | **Few Args** | Maximum 3 arguments, prefer 0-2 |
@@ -87,7 +87,7 @@ end;
 | ❌ Pattern | ✅ Fix |
 |-----------|------------|
 | Commenting every line | Delete obvious comments |
-| Method > 20 lines | Split by responsibility |
+| Method > 20 statements | Split by responsibility |
 | Magic numbers | Named constants |
 | `with` statement | Explicit local variables |
 | Global variables | Constructor injection |
