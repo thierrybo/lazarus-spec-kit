@@ -367,5 +367,5 @@ When creating any new feature, check:
 - [ ] Try/finally for temporary objects?
 - [ ] Names following the conventions (T, I, E, F, A, L)?
 - [ ] XMLDoc on public methods?
-- [ ] Methods ≤ 20 lines?
+- [ ] Methods ≤ 20 statements?
 - [ ] No `with`, no global variables, no magic numbers?

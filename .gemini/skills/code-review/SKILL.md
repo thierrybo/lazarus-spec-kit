@@ -29,7 +29,7 @@ description: "FreePascal/Lazarus code review checklist — quality, security, pe
 - [ ] Self-descriptive names following the Pascal Guide
 - [ ] DRY — no duplicated code
 - [ ] SOLID — principles respected
-- [ ] Methods ≤ 20 lines
+- [ ] Methods ≤ 20 statements, ideally 5 to 10. Count only the lines in the body that contain a statement. Leave out the header, the `var` section, lines containing only `begin`, `end` or `else`, blank lines and comments.
 - [ ] Guard clauses instead of deep nesting
 
 ### Memory Management
