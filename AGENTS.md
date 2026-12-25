@@ -1,6 +1,6 @@
 # FreePascal Lazarus AI Spec-Kit — AGENTS.md
 
-> This file is automatically recognized by **Antigravity**, **GitHub Copilot**, **Cursor** and **Kiro**.
+> This file is automatically recognized by **Antigravity**, **Claude Code**, **GitHub Copilot**, **Cursor** and **Kiro**.
 > It defines the universal rules for FreePascal and Lazarus development with AI.
 
 ## Language and Stack
@@ -13,95 +13,28 @@
 - **Build:** lazbuild / fpc
 - **File extensions:** `.pas` / `.pp` (units), `.lfm` (forms), `.lpr` (project), `.lpk` (package), `.lpi` (project info)
 
-## FreePascal / Lazarus Specific Patterns (vs Delphi)
+## Coding Rules
 
-Since the AI may be biased towards Delphi, always reinforce the following native FPC patterns:
-- **Interfaces and Signatures:** Interfaces must declare a GUID (`['{GUID}']`) for correct ARC behavior or COM compatibility. When implementing the interface methods in the concrete class, **never** use the `override` directive (unless you are overriding a method inherited from the base class).
-- **Generics:** Use `specialize TFPGList<T>` (from the `fgl` unit) as the standard for generic lists, avoiding Delphi's direct `TList<T>` syntax.
-- **Native Libraries (JSON):** For JSON operations, use the native `FpJSON` library (`jsonparser`, `fpjson`). **Do not use** `System.JSON`, which is Delphi-only.
-- **Regional Formatting:** Use `DefaultFormatSettings` (from the `sysutils` unit) instead of Windows functions such as `GetLocaleFormatSettings`.
-- **UI Files:** Enforce the use of **`.lfm`** only. Never use or generate references to `.dfm`.
+The detailed coding rules are in the rules folder of each tool. Four rules exist, with the same content everywhere:
 
-## Naming Conventions — Pascal Guide
+| Rule | Applies to | Content |
+|------|-----------|---------|
+| `ai-workflow` | every request | AI coding style, checks before editing, self-check |
+| `freepascal-conventions` | `.pas`, `.pp`, `.lpr`, `.inc`, `.lfm` | FPC vs Delphi patterns, naming, formatting, documentation |
+| `clean-code` | `.pas`, `.pp`, `.lpr`, `.inc` | Principles, method rules, guard clauses, anti-patterns |
+| `memory-exceptions` | `.pas`, `.pp`, `.lpr`, `.inc` | `try..finally`, interfaces, typed exceptions |
 
-### General Rule
+| Tool | Location |
+|------|----------|
+| Claude Code | `.claude/rules/<rule>.md` |
+| Cursor | `.cursor/rules/<rule>.mdc` |
+| Antigravity | `.agents/rules/<rule>.md` |
+| Kiro | `.kiro/steering/<rule>.md` |
+| GitHub Copilot | `.github/instructions/<rule>.instructions.md` |
 
-Use **PascalCase** (InfixCaps) for all identifiers. Reserved words always in **lowercase** (`begin`, `end`, `if`, `then`, `else`, `nil`, `string`).
+> If your tool does not load these files by itself, read the four files in `.agents/rules/` before writing Pascal code.
 
-### Mandatory Prefixes
-
-| Type | Prefix | Example |
-|------|---------|---------|
-| Class | `T` | `TCustomerRepository` |
-| Interface | `I` | `ICustomerRepository` |
-| Exception | `E` | `ECustomerNotFound` |
-| Private field | `F` | `FCustomerName` |
-| Parameter | `A` | `ACustomerName` |
-| Enumerated type | `T` | `TOrderStatus` |
-| Enum items | short prefix | `osNew`, `osPending`, `osClosed` |
-
-### Unit Naming
-
-```
-ProjectName.Layer.Domain.Feature.pas
-```
-
-Examples:
-
-- `MyApp.Domain.Customer.Entity.pas`
-- `MyApp.Infra.Customer.Repository.pas`
-- `MyApp.Application.Customer.Service.pas`
-- `MyApp.Presentation.Customer.View.pas`
-
-### Method Naming
-
-- Action methods: use verbs — `Execute`, `CreateOrder`, `ValidateCustomer`
-- Getters: `Get` prefix — `GetCustomerName`
-- Setters: `Set` prefix — `SetCustomerName`
-- Boolean functions: `Is`, `Has`, `Can` prefix — `IsValid`, `HasPermission`, `CanDelete`
-
-### Unit Test Naming (TDD)
-
-- Follow the generic behavioral pattern in FPCUnit or DUnit tests: `Action_Condition_ExpectedResult`
-- Example: `ProcessOrder_WithoutStock_RaisesException`, `CalculateTotal_WithDiscount_ReturnsLowerValue`
-- Create fakes in the test unit with the `TFake` prefix (e.g. `TFakeInventoryRepository`)
-
-### Forms and DataModules Naming
-
-- Type: `TfrmCustomerEdit`, `TdmDatabase`
-- Variable: `frmCustomerEdit`, `dmDatabase`
-- Unit: `MyApp.Presentation.Customer.Edit.pas`
-
-### Components in Forms
-
-Use a 3-letter prefix indicating the type (standard LCL):
-
-| Component | Prefix | Example |
-|-----------|---------|---------|
-| TButton | `btn` | `btnSave` |
-| TEdit | `edt` | `edtName` |
-| TLabel | `lbl` | `lblName` |
-| TComboBox | `cmb` | `cmbStatus` |
-| TDBGrid | `dbg` | `dbgCustomers` |
-| TPanel | `pnl` | `pnlTop` |
-| TPageControl | `pgc` | `pgcMain` |
-| TTabSheet | `tab` | `tabSearch` |
-| TDataSource | `ds` | `dsCustomers` |
-| TSQLQuery / TZQuery | `qry` | `qryCustomers` |
-| SQLConnection / TZConnection | `con` | `conMain` |
-| TMemo | `mmo` | `mmoObservation` |
-| TCheckBox | `chk` | `chkActive` |
-| TDateTimePicker | `dtp` | `dtpBirthDate` |
-| TImage | `img` | `imgPhoto` |
-| TListView | `lvw` | `lvwItems` |
-| TTreeView | `tvw` | `tvwCategories` |
-| TToolBar | `tlb` | `tlbMain` |
-| TActionList | `act` | `actMain` |
-| TPopupMenu | `pmn` | `pmnGrid` |
-| TTimer | `tmr` | `tmrRefresh` |
-| TStatusBar | `stb` | `stbMain` |
-
-### ACBr Project (Commercial Automation)
+## ACBr Project (Commercial Automation)
 
 | Component | Prefix | Example |
 |-----------|---------|---------|
@@ -161,8 +94,8 @@ Firebird is an excellent enterprise database for use with Lazarus. Recommended a
 - ❌ Ignoring `CharacterSet` — set `UTF8`
 - ❌ Ignoring transactions — in SQLdb/Zeos everything runs inside a transaction. Manage the Commit.
 
-> **Skills:** `.claude/skills/firebird-database/SKILL.md`, `.gemini/skills/firebird-database/SKILL.md`
-> **Rules:** `.cursor/rules/firebird-patterns.md`
+> **Skills:** `.claude/skills/firebird-database/SKILL.md`, `.agents/skills/firebird-database/SKILL.md`
+> **Rules:** `.cursor/rules/firebird-patterns.mdc`
 
 ## PostgreSQL Database
 
@@ -186,8 +119,8 @@ Access via **SQLdb** (`PostgreSQL` driver) or **ZeosLib** (`postgresql`).
 - ❌ N+1 queries — use JOIN or subquery
 - ❌ Storing JSON as TEXT — use `JSONB`
 
-> **Skills:** `.claude/skills/postgresql-database/SKILL.md`, `.gemini/skills/postgresql-database/SKILL.md`
-> **Rules:** `.cursor/rules/postgresql-patterns.md`
+> **Skills:** `.claude/skills/postgresql-database/SKILL.md`, `.agents/skills/postgresql-database/SKILL.md`
+> **Rules:** `.cursor/rules/postgresql-patterns.mdc`
 
 ## MySQL / MariaDB Database
 
@@ -210,8 +143,8 @@ Access via **SQLdb** (`MySQL` driver) or **ZeosLib** (`mysql` / `mariadb`).
 - ❌ `SELECT *` without `LIMIT` — paginate results
 - ❌ N+1 queries — use JOIN or subquery
 
-> **Skills:** `.claude/skills/mysql-database/SKILL.md`, `.gemini/skills/mysql-database/SKILL.md`
-> **Rules:** `.cursor/rules/mysql-patterns.md`
+> **Skills:** `.claude/skills/mysql-database/SKILL.md`, `.agents/skills/mysql-database/SKILL.md`
+> **Rules:** `.cursor/rules/mysql-patterns.mdc`
 
 ## Threads and Multi-Threading
 
@@ -243,8 +176,8 @@ Threads are essential to keep the UI responsive. FreePascal uses the `TThread` b
 - ❌ Accessing shared variables without a lock
 - ❌ `TCriticalSection.Leave` outside of `finally`
 
-> **Skills:** `.claude/skills/threading/SKILL.md`, `.gemini/skills/threading/SKILL.md`
-> **Rules:** `.cursor/rules/threading-patterns.md`
+> **Skills:** `.claude/skills/threading/SKILL.md`, `.agents/skills/threading/SKILL.md`
+> **Rules:** `.cursor/rules/threading-patterns.mdc`
 
 ## SOLID Principles in FreePascal
 
@@ -326,58 +259,6 @@ type
   end;
 ```
 
-## Clean Code — Essential Rules
-
-### 1. Short Methods
-
-- Maximum **20 statements** per method, ideally 5 to 10. Count only the lines in the body that contain a statement. Leave out the header, the `var` section, lines containing only `begin`, `end` or `else`, blank lines and comments.
-
-### 2. Self-Descriptive Names
-
-```pascal
-// ❌ BAD
-procedure Proc1(S: string; N: Integer);
-
-// ✅ GOOD
-procedure SendNotificationEmail(const ARecipientEmail: string; ATemplateId: Integer);
-```
-
-### 3. Avoid Magic Numbers
-
-```pascal
-const
-  MINIMUM_AGE = 18;
-if ACustomer.Age > MINIMUM_AGE then
-```
-
-### 4. Guard Clauses
-
-```pascal
-procedure ProcessOrder(AOrder: TOrder);
-begin
-  if not Assigned(AOrder) then
-    raise Exception.Create('AOrder cannot be nil');
-  
-  // main logic without deep indentation
-end;
-```
-
-### 5. Focused and Typed Try/Except
-
-```pascal
-try
-  PerformCriticalAction;
-except
-  on E: EDatabaseError do
-    raise Exception.Create('DB failure: ' + E.Message);
-  on E: Exception do
-  begin
-    Logger.LogError('Generic error', E);
-    raise; 
-  end;
-end;
-```
-
 ## Recommended Design Patterns
 
 | Pattern | Use in FreePascal |
@@ -386,56 +267,6 @@ end;
 | **Service** | Contains business logic orchestrating repositories and other services |
 | **Factory** | Creates instances of complex objects or objects with dependencies |
 | **Observer** | Use events or interfaces to decouple notifications |
-
-## Anti-Patterns to Avoid
-
-- ❌ **God class / God unit** 
-- ❌ **Direct coupling to forms** — business logic in button `OnClick` handlers
-- ❌ **Circular uses** 
-- ❌ **Global variables** 
-- ❌ **Hardcoded strings** — use `resourcestring`
-- ❌ **`with` statement** — avoid `with` as it reduces readability and makes debugging harder
-
-## Memory Management (Critical)
-
-- **Guarded Blocks:** Whenever you instantiate a `TObject` directly, follow it with a `try..finally` if it is released within the same local scope.
-
-```pascal
-// ✅ The Gold Standard for local disposable objects in FPC
-var LList: TStringList;
-begin
-  LList := TStringList.Create;
-  try
-    LList.Add('item');
-  finally
-    LList.Free; // Free and Nil can also be used if needed
-  end;
-end;
-
-// ✅ Objects with an Owner - LCL Components
-LComponent := TMyComponent.Create(Self); // Owner takes care of freeing
-
-// ✅ Interfaces guarantee automatic ARC
-var LService: IMyService;
-begin
-  LService := TMyService.Create; 
-  LService.DoSomething;
-  // Memory is cleaned up automatically
-end;
-```
-
-## Documentation
-
-- Use **PasDoc** or simplified **XMLDoc** for public methods:
-
-```pascal
-/// <summary>
-///   Finds a customer by the given CPF.
-/// </summary>
-function FindByCpf(const ACpf: string): TCustomer;
-```
-
-- Comments in **English**, for consistency across an international codebase.
 
 ## Layer Structure (Architecture)
 

@@ -83,7 +83,7 @@ CREATE TABLE [table] (
 ## Compliance Checklist
 
 - [ ] Follows SOLID (SRP, OCP, LSP, ISP, DIP)
-- [ ] Clean code (methods ≤ 20 lines, descriptive names)
+- [ ] Clean code (methods ≤ 20 statements, descriptive names)
 - [ ] Pascal conventions for FPC (T, I, E, F, A, L prefixes)
 - [ ] Public API documentation
 - [ ] Immediate try/finally for every allocated temporary object

@@ -10,30 +10,30 @@ This spec-kit supports robust, well-established frameworks in the FreePascal and
 - **Style:** Minimalist, inspired by Express.js
 - **Characteristics:** Middleware chain, low coupling, quick to set up
 - **Installation:** `boss install horse`
-- **Skills:** `.gemini/skills/horse-framework/SKILL.md`
-- **Rules:** `.cursor/rules/horse-patterns.md`
+- **Skills:** `.agents/skills/horse-framework/SKILL.md`
+- **Rules:** `.cursor/rules/horse-patterns.mdc`
 
 ### ACBr Project (Commercial and Fiscal Automation)
 
 - **When to use:** Issuing fiscal documents (NF-e, NFC-e, CT-e, SAT), TEF, Boletos and hardware access.
 - **Architecture:** Do not group visual components directly in forms. Create Services/Adapters (`INFeService`) that isolate the `TACBrNFe` component.
-- **Skills:** `.gemini/skills/acbr-components/SKILL.md`
-- **Rules:** `.cursor/rules/acbr-patterns.md`
+- **Skills:** `.agents/skills/acbr-components/SKILL.md`
+- **Rules:** `.cursor/rules/acbr-patterns.mdc`
 
 ### IntraWeb Framework
 
 - **When to use:** Migrating desktop ERPs to the Web with a server-based stateful paradigm (Server-side rendered (AJAX/Postbacks)).
 - **Caution:** Avoid using global variables (they leak state across sessions). Always keep transient state in `UserSession` instances.
-- **Skills:** `.gemini/skills/intraweb-framework/SKILL.md`
-- **Rules:** `.cursor/rules/intraweb-patterns.md`
+- **Skills:** `.agents/skills/intraweb-framework/SKILL.md`
+- **Rules:** `.cursor/rules/intraweb-patterns.mdc`
 
 ### Delphi -> Lazarus Migration
 
 - **When to use:** Porting Delphi projects (especially IntraWeb) to Lazarus/FreePascal without changing business rules.
 - **Triggers:** migrate Delphi to Lazarus, FireDAC -> Zeos, DFM -> LFM, adjusting `System.*`/`VCL.*`, `RESUME` command.
-- **Full skill:** `.gemini/skills/delphi-lazarus-migration/SKILL.md`
-- **Short skill (checklist):** `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
-- **Cursor rule:** `.cursor/rules/delphi-lazarus-migration-patterns.md`
+- **Full skill:** `.agents/skills/delphi-lazarus-migration/SKILL.md`
+- **Short skill (checklist):** `.agents/skills/delphi-lazarus-migration-quick/SKILL.md`
+- **Cursor rule:** `.cursor/rules/delphi-lazarus-migration-patterns.mdc`
 
 ### Firebird Database
 
@@ -41,24 +41,24 @@ This spec-kit supports robust, well-established frameworks in the FreePascal and
 - **Access:** Via SQLdb/Zeos (`FB` driver).
 - **Characteristics:** Generators/Sequences, Domains, Triggers.
 - **Critical rules:** Dialect 3 ALWAYS, CharacterSet UTF8, handling via SQLdb.
-- **Skills:** `.gemini/skills/firebird-database/SKILL.md`
-- **Rules:** `.cursor/rules/firebird-patterns.md`
+- **Skills:** `.agents/skills/firebird-database/SKILL.md`
+- **Rules:** `.cursor/rules/firebird-patterns.mdc`
 
 ### PostgreSQL Database
 
 - **When to use:** Cloud-native projects or microservices that benefit from JSONB, Full-Text Search and CTEs.
 - **Access:** Via SQLdb/Zeos (`PG` driver) — client library `libpq.dll`.
 - **Characteristics:** IDENTITY, indexable JSONB.
-- **Skills:** `.gemini/skills/postgresql-database/SKILL.md`
-- **Rules:** `.cursor/rules/postgresql-patterns.md`
+- **Skills:** `.agents/skills/postgresql-database/SKILL.md`
+- **Rules:** `.cursor/rules/postgresql-patterns.mdc`
 
 ### MySQL / MariaDB Database
 
 - **Access:** Via SQLdb/Zeos (`MySQL` driver).
 - **Characteristics:** AUTO_INCREMENT, `LAST_INSERT_ID()`, native JSON.
 - **Practical rules:** `utf8mb4` ALWAYS (never `utf8`), `InnoDB` ALWAYS.
-- **Skills:** `.gemini/skills/mysql-database/SKILL.md`
-- **Rules:** `.cursor/rules/mysql-patterns.md`
+- **Skills:** `.agents/skills/mysql-database/SKILL.md`
+- **Rules:** `.cursor/rules/mysql-patterns.mdc`
 
 ### Threading & Multi-Threading
 
@@ -66,8 +66,8 @@ This spec-kit supports robust, well-established frameworks in the FreePascal and
 - **Approaches:** Direct derivation from `TThread` (overriding the `Execute` method).
 - **Golden Rule:** NEVER access the LCL from an unsynchronized secondary thread → use `TThread.Synchronize` (blocking) or `TThread.Queue` (non-blocking).
 - **Thread-Safety:** `TCriticalSection` (always Enter before, and Leave in the finally).
-- **Skills:** `.gemini/skills/threading/SKILL.md`
-- **Rules:** `.cursor/rules/threading-patterns.md`
+- **Skills:** `.agents/skills/threading/SKILL.md`
+- **Rules:** `.cursor/rules/threading-patterns.mdc`
 
 ## Framework Decision
 
@@ -83,8 +83,3 @@ Do I need a UI/Visual layer?
 ├── Fiscal Issuing / Terminals → ACBr
 └── Native FreePascal Web SPA → IntraWeb
 ```
-
-## Cross-Cutting Golden Rule (Memory and Exceptions)
-
-1. **Eliminate any chance of Memory Leaks**: Any Class instantiated via a local constructor call must be freed in an adjacent `finally` block.
-2. **Typed Exceptions**: Avoid hiding base stacks with `except on e: exception do`.

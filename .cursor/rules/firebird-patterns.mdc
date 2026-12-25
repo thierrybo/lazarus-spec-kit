@@ -1,6 +1,5 @@
 ---
 description: "Firebird Database patterns — SQLdb/Zeos connection, PSQL, generators, transactions, queries"
-globs: ["**/*.pas", "**/*.pp", "**/*.sql"]
 alwaysApply: false
 ---
 

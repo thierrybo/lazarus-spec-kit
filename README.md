@@ -69,14 +69,24 @@ The **FreePascal Lazarus AI Spec-Kit** is not a code framework — it is a set o
 
 | Tool | Configuration File | How It Works |
 |---|---|---|
-| **GitHub Copilot** | `.github/copilot-instructions.md` | Pre-prompt injected into Workspace/Chat |
-| **Cursor** | `.cursor/rules/*.md` | Rules loaded by context |
-| **Claude** | `.claude/skills/*/SKILL.md` | Modular skills, ready to package and upload to Claude |
-| **Google Gemini / Antigravity** | `.gemini/skills/*/SKILL.md` | Modular skills per domain |
-| **Kiro AI** | `.kiro/steering/*.md` | Stack and architecture constraints |
+| **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | General instructions, plus rules applied by file type |
+| **Cursor** | `.cursor/rules/*.mdc` | Rules loaded by file type or by description |
+| **Claude** | `.claude/rules/*.md`, `.claude/skills/*/SKILL.md` | Rules loaded by file type (Claude Code), plus modular skills, ready to package and upload to Claude |
+| **Google Antigravity** | `.agents/rules/*.md`, `.agents/skills/*/SKILL.md` | Rules loaded by file type, plus modular skills per domain |
+| **Kiro AI** | `.kiro/steering/*.md` | Stack and architecture constraints, plus rules loaded by file type |
 | **Any AI** | `AGENTS.md` | Universal rules (project root) |
 
-> **Convention adopted for skills:** skill-based providers use the same directory convention in the project: `.provider/skills/<skill-slug>/SKILL.md`. In Claude's case, each folder in `.claude/skills/` can be packaged individually for upload.
+> **Convention adopted for skills:** skill-based providers use the same directory convention in the project: `.provider/skills/<skill-slug>/SKILL.md`. `.agents/skills/` holds the same skills as `.claude/skills/`. In Claude's case, each folder in `.claude/skills/` can be packaged individually for upload.
+
+### Rule, skill or `AGENTS.md`?
+
+| Content | Where | When it is loaded |
+|---|---|---|
+| Facts useful for every request (stack, architecture) | `AGENTS.md` | Always |
+| Constraints on a type of file (naming, anti-patterns, memory) | Rule | When a matching file is read or edited |
+| Domain guide or procedure (Firebird, Horse, refactoring, migration) | Skill | When the task needs it |
+
+Four rules exist with the same content for each tool; only the header and the location change: `ai-workflow` (always loaded), `freepascal-conventions`, `clean-code` and `memory-exceptions` (loaded with Pascal files). **When you change one, change its five copies.**
 
 ---
 
@@ -210,34 +220,36 @@ lazarus-spec-kit/
 ├── .geminiignore                    # Gemini CLI: files excluded from the context
 │
 ├── .github/
-│   └── copilot-instructions.md      # 🤖 Pre-prompt for GitHub Copilot
+│   ├── copilot-instructions.md      # 🤖 General instructions for GitHub Copilot
+│   └── instructions/                # The 4 shared rules (*.instructions.md)
 │
 ├── .vscode/
 │   └── settings.json                # files.exclude / search.exclude for VS Code and Copilot Chat
 │
 ├── .cursor/
 │   └── rules/
-│       ├── freepascal-conventions.md# Naming and conventions
-│       ├── memory-exceptions.md     # Memory and exception patterns
-│       ├── tdd-patterns.md          # TDD and FPCUnit
-│       ├── solid-patterns.md        # SOLID and DDD
-│       ├── design-patterns.md       # ✨ Design Patterns GoF (Creational, Structural, Behavioral)
-│       ├── refactoring.md           # ✨ Code refactoring
-│       ├── intraweb-patterns.md     # IntraWeb State and UI
-│       ├── horse-patterns.md        # Horse REST Framework
-│       ├── acbr-patterns.md         # Commercial Automation (ACBr)
-│       ├── firebird-patterns.md     # ✨ Firebird Database
-│       ├── postgresql-patterns.md   # ✨ PostgreSQL Database
-│       ├── mysql-patterns.md        # ✨ MySQL/MariaDB
-│       ├── threading-patterns.md    # ✨ Threading (TThread)
-│       └── delphi-lazarus-migration-patterns.md # ✨ Delphi/IntraWeb → Lazarus migration
+│       ├── ai-workflow.mdc          # Shared rule: AI workflow and self-check
+│       ├── clean-code.mdc           # Shared rule: clean code and anti-patterns
+│       ├── freepascal-conventions.mdc # Shared rule: naming and conventions
+│       ├── memory-exceptions.mdc    # Shared rule: memory and exceptions
+│       ├── tdd-patterns.mdc         # TDD and FPCUnit
+│       ├── solid-patterns.mdc       # SOLID and DDD
+│       ├── design-patterns.mdc      # ✨ Design Patterns GoF (Creational, Structural, Behavioral)
+│       ├── refactoring.mdc          # ✨ Code refactoring
+│       ├── intraweb-patterns.mdc    # IntraWeb State and UI
+│       ├── horse-patterns.mdc       # Horse REST Framework
+│       ├── acbr-patterns.mdc        # Commercial Automation (ACBr)
+│       ├── firebird-patterns.mdc    # ✨ Firebird Database
+│       ├── postgresql-patterns.mdc  # ✨ PostgreSQL Database
+│       ├── mysql-patterns.mdc       # ✨ MySQL/MariaDB
+│       ├── threading-patterns.mdc   # ✨ Threading (TThread)
+│       └── delphi-lazarus-migration-patterns.mdc # ✨ Delphi/IntraWeb → Lazarus migration
 │
 ├── .claude/
-│   ├── README.md                    # Claude skills and packaging convention
+│   ├── README.md                    # Claude rules, skills and packaging convention
+│   ├── rules/                       # The 4 shared rules
 │   ├── settings.json                # permissions.deny: files Claude Code must not read
 │   └── skills/
-│       ├── clean-code/              # Clean Code and Pascal Guide
-│       ├── lazarus-memory-exceptions/# Memory management and try..finally
 │       ├── lazarus-patterns/        # Repository, Service, Factory
 │       ├── design-patterns/         # ✨ Design Patterns GoF (23 patterns)
 │       ├── refactoring/             # ✨ Refactoring (10 techniques)
@@ -254,17 +266,17 @@ lazarus-spec-kit/
 │       ├── delphi-lazarus-migration/      # ✨ Delphi/IntraWeb → Lazarus migration (full)
 │       └── delphi-lazarus-migration-quick/# ✨ Delphi → Lazarus migration (short checklist)
 │
-├── .gemini/
-│   ├── rules/
-│   │   └── lazarus-rules.md         # Rules summary for Antigravity / Gemini
-│   └── skills/                      # Same 17 skills as .claude/skills/ (kept in sync)
+├── .agents/                         # Google Antigravity
+│   ├── rules/                       # The 4 shared rules
+│   └── skills/                      # Same 15 skills as .claude/skills/ (kept in sync)
 │
 ├── .kiro/
 │   └── steering/
 │       ├── product.md               # Product vision
 │       ├── tech.md                  # Technology stack
 │       ├── structure.md             # Layered architecture
-│       └── frameworks.md            # Framework guides
+│       ├── frameworks.md            # Framework guides
+│       └── ai-workflow.md, clean-code.md, freepascal-conventions.md, memory-exceptions.md  # The 4 shared rules
 │
 ├── .specify/                        # ✨ Spec-driven development templates
 │   ├── constitution.md              # Non-negotiable project principles
@@ -298,8 +310,8 @@ Your-Project/
 ├── .github/                ← copy the folder (GitHub Copilot)
 ├── .vscode/                ← copy the folder (VS Code / Copilot Chat exclusions)
 ├── .cursor/                ← copy the folder (Cursor)
-├── .claude/                ← copy the folder (Claude skills + settings.json)
-├── .gemini/                ← copy the folder (Gemini / Antigravity)
+├── .claude/                ← copy the folder (Claude rules, skills and settings.json)
+├── .agents/                ← copy the folder (Google Antigravity)
 ├── .kiro/                  ← copy the folder (Kiro)
 ├── .specify/               ← copy the folder (spec-driven templates, optional)
 ├── .gitignore              ← copy, or merge with yours
@@ -312,12 +324,12 @@ Your-Project/
 
 ### 3. The AI picks up the rules automatically
 
-- **Cursor** — Reads `.cursor/rules/*.md` automatically by context
-- **GitHub Copilot** — Reads `.github/copilot-instructions.md` in the workspace
+- **Cursor** — Reads `.cursor/rules/*.mdc` by file type or description (plain `.md` files are ignored there)
+- **GitHub Copilot** — Reads `.github/copilot-instructions.md`, and `.github/instructions/*.instructions.md` for the matching files
 - **Claude** — Uses the skills in `.claude/skills/`; each folder can be zipped for upload to Claude
-- **Antigravity / Gemini** — Skills in `.gemini/skills/` are activated on demand
-- **Kiro** — Reads `.kiro/steering/*.md` as fixed product context
-- **Claude Code** — Also applies `.claude/settings.json` (files it must not read)
+- **Antigravity** — Reads `.agents/rules/*.md`; skills in `.agents/skills/` are activated on demand
+- **Kiro** — Reads `.kiro/steering/*.md`; the shared Pascal rules load only with Pascal files
+- **Claude Code** — Loads `.claude/rules/*.md` with the matching files, and applies `.claude/settings.json` (files it must not read)
 - **VS Code / Copilot Chat** — `.vscode/settings.json` hides build output and binaries from the workspace context
 - **Spec-driven work** — Copy the `.specify/*-template.md` files for each new feature and ask the AI to fill them in before coding, following `.specify/constitution.md`
 
@@ -393,9 +405,9 @@ type
 
 Pull Requests are welcome! If your favorite Lazarus/FreePascal framework or library needs a guide for the AI, add:
 
-1. **Cursor Rule** → `.cursor/rules/your-framework.md`
+1. **Cursor Rule** → `.cursor/rules/your-framework.mdc`, with a `description` and no `globs`
 2. **Claude Skill** → `.claude/skills/your-framework/SKILL.md`
-3. **Gemini Skill** → `.gemini/skills/your-framework/SKILL.md`
+3. **Antigravity Skill** → `.agents/skills/your-framework/SKILL.md` (same content)
 4. **Reference** → mention it in `AGENTS.md`
 
 ### How to contribute

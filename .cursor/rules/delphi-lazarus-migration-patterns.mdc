@@ -1,6 +1,5 @@
 ---
 description: "Activation and guardrails for Delphi/IntraWeb -> Lazarus migration with functional equivalence"
-globs: ["**/*.pas", "**/*.lfm", "**/*.lpr", "**/*.lpi", "**/*.dpr", "**/*.dproj", "**/*.dfm"]
 alwaysApply: false
 ---
 
@@ -20,19 +19,19 @@ Activate when there are terms such as:
 
 ## Skill Mode
 
-- Full mode: use `.gemini/skills/delphi-lazarus-migration/SKILL.md`
-- Short/checklist mode: use `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
+- Full mode: use `.agents/skills/delphi-lazarus-migration/SKILL.md`
+- Short/checklist mode: use `.agents/skills/delphi-lazarus-migration-quick/SKILL.md`
 
 ### Automatic Priority of the Quick Version
 
 If the prompt contains terms such as `short`, `summary`, `quick`, `checklist`,
 `short version` or `objective`, prioritize:
 
-- `.gemini/skills/delphi-lazarus-migration-quick/SKILL.md`
+- `.agents/skills/delphi-lazarus-migration-quick/SKILL.md`
 
 If the user asks for full detail, use:
 
-- `.gemini/skills/delphi-lazarus-migration/SKILL.md`
+- `.agents/skills/delphi-lazarus-migration/SKILL.md`
 
 ## Mandatory Guardrails
 

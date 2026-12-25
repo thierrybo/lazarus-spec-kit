@@ -1,6 +1,5 @@
 ---
 description: "MySQL/MariaDB Database patterns — SQLdb/Zeos connection, AUTO_INCREMENT, LAST_INSERT_ID(), UPSERT, JSON, stored procedures, transactions"
-globs: ["**/*.pas", "**/*.pp", "**/*.sql"]
 alwaysApply: false
 ---
 

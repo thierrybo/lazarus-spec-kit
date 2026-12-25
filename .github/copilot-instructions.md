@@ -2,84 +2,16 @@
 
 ## Context
 
-This is a **FreePascal/Lazarus (Object Pascal)** project that follows SOLID principles, clean code and the Object Pascal Style Guide. See `AGENTS.md` at the project root for the full conventions reference.
+This is a **FreePascal/Lazarus (Object Pascal)** project that follows SOLID principles, clean code and the Object Pascal Style Guide. See `AGENTS.md` at the project root for the architecture and framework reference.
+
+The detailed coding rules (conventions, clean code, memory and exceptions) are in `.github/instructions/*.instructions.md` and apply to Pascal files.
 
 ## General Guidelines
 
 1. **Always generate code in Object Pascal** (FreePascal/Lazarus) unless another language is explicitly requested.
-2. **Use PascalCase** for all identifiers. Reserved words in lowercase (e.g. `begin`, `end`, `class`).
-3. **Respect the prefixes** of the Pascal convention: `T` (classes), `I` (interfaces), `E` (exceptions), `F` (private fields), `A` (parameters), `L` (local variables).
-4. **Prefer interfaces** over concrete classes for dependencies, ensuring isolation.
-5. **Use constructor injection** for dependency injection.
-6. **Never put business logic in LCL form event handlers** (`OnClick`, `OnChange`, etc.). Delegate to services or controllers.
-7. **FPC/Lazarus vs Delphi patterns:** Use `.lfm` (not `.dfm`), `specialize TFPGList<T>` (`fgl` unit), `FpJSON` (not `System.JSON`), `DefaultFormatSettings`, and make sure interfaces have a GUID without using `override` in their implementations.
-
-## Code Style
-
-### Indentation and Formatting
-- Indentation: **2 spaces** (no tabs)
-- `begin` on the **same line** as `if`, `for`, `while`, `with` for a single block
-- Limit of **120 characters** per line
-- `begin` on a **new line** for method implementations.
-
-### Unit Sections
-Order the unit sections as follows:
-```pascal
-unit Name;
-
-interface
-
-uses
-  { RTL/LCL units },
-  { Project units };
-
-type
-  { Enums and Records }
-  { Interfaces }
-  { Classes }
-
-implementation
-
-uses
-  { Additional implementation-only units };
-
-{ Implementations }
-
-end.
-```
-
-### Variable Declaration
-When declaring variables, group them at the start of the implementation block (standard FreePascal):
-```pascal
-var
-  LCustomer: TCustomer;
-  LCount: Integer;
-begin
-  LCustomer := TCustomer.Create('John');
-  try
-    // logic
-  finally
-    LCustomer.Free;
-  end;
-end;
-```
-
-## Error Handling
-
-- Use **specific exceptions** (create exception classes per domain):
-  ```pascal
-  EBusinessRuleException = class(Exception);
-  EEntityNotFoundException = class(Exception);
-  ```
-- **Guard clauses** at the start of the method instead of deep nesting (indentation).
-- **Try/finally** for imperative memory management.
-- **Try/except** only for real, focused error handling (e.g. `on E: EDatabaseError do`), never for control flow.
-
-## Documentation
-
-- Generate **PasDoc / XMLDoc** for public methods and properties of the Domain layer.
-- Comments in **English**, for consistency across an international codebase.
-- Do not comment the obvious.
+2. **Prefer interfaces** over concrete classes for dependencies, ensuring isolation.
+3. **Use constructor injection** for dependency injection.
+4. **Never put business logic in LCL form event handlers** (`OnClick`, `OnChange`, etc.). Delegate to services or controllers.
 
 ## Design Patterns
 
@@ -88,15 +20,6 @@ When creating new features, follow the layered architecture:
 - **Application:** Services, Use Cases, DTOs.
 - **Infrastructure:** Repositories (SQLdb/Zeos), external APIs.
 - **Presentation:** Native LCL or Web (IntraWeb) forms.
-
-## What NOT to generate
-
-- ❌ Do not use the `with` statement.
-- ❌ Do not create global variables or global Units without thread protection.
-- ❌ Do not use magic numbers — declare named constants (`const`).
-- ❌ Do not use a generic catch (`except on E: Exception do ShowMessage`). Use typed handling.
-- ❌ Do not mix direct database access (queries) with the UI.
-- ❌ Do not skip `Free` on objects with a local lifetime (try..finally is mandatory).
 
 ## Frameworks and Tools
 
@@ -131,9 +54,3 @@ When creating new features, follow the layered architecture:
 - Use `TThread.Queue` (non-blocking) or `TThread.Synchronize` (blocking) in the background thread to interact with the Forms.
 - Protect shared instances using primitives such as `TCriticalSection` (Enter in the Try / Leave mandatory in the Finally).
 - Do not build polling based on excessive `Sleep()` inside the main thread (it completely freezes the Lazarus UI).
-
-## 🛑 Native Memory Management
-
-- In Object Pascal every freely instantiated `TObject` must be cleaned up. The `try` keyword must open right after the `Create`. 
-- Passing newly created instances directly to procedures (`Process(TObjeto.Create)`) causes a silent memory leak. Instantiate into a local variable, open the try/finally, and pass the variable (`Process(VarLoc)`).
-- Instances under ARC management (inherited from and accessed via `IInterface`) are exempt from manual cleanup (Free), making them excellent allies for Dependency Injection.

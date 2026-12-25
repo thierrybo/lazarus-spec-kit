@@ -1,6 +1,5 @@
 ---
 description: "FreePascal/Lazarus code refactoring — techniques to improve readability, remove code smells and apply patterns without changing behavior"
-globs: ["**/*.pas"]
 alwaysApply: false
 ---
 
@@ -14,7 +13,7 @@ Use these rules when detecting or fixing code smells in Object Pascal. Refactori
 
 | Code Smell | Symptom | Technique |
 |---|---|---|
-| Long method | > 20 lines | Extract Method |
+| Long method | > 20 statements | Extract Method |
 | Bloated class | > 300 lines / multiple responsibilities | Extract Class |
 | Magic numbers | `if Age > 18` | Replace with Constant |
 | Deep nesting | `if...if...if` beyond 2 levels | Replace with Guard Clauses |

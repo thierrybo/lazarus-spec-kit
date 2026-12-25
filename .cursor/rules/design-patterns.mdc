@@ -1,6 +1,5 @@
 ---
 description: "Design Patterns (GoF) in FreePascal/Lazarus — Creational, Structural and Behavioral with Object Pascal"
-globs: ["**/*.pas"]
 alwaysApply: false
 ---
 

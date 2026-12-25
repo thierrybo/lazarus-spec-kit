@@ -18,4 +18,5 @@ This spec-kit provides the rules, conventions and patterns for developing **Free
 ## References
 
 - `AGENTS.md` at the repository root compiles the macro architectural rules.
+- The `ai-workflow`, `freepascal-conventions`, `clean-code` and `memory-exceptions` steering files hold the detailed coding rules.
 - Contextual `*.md` files provide domain-isolated guidelines for the AI (Horse, SQLdb, IntraWeb).

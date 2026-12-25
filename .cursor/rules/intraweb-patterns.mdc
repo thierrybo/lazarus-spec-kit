@@ -1,6 +1,5 @@
 ---
 description: "IntraWeb development patterns in FreePascal/Lazarus — session control, threads, TIWAppForm, memory management"
-globs: ["**/*.pas"]
 alwaysApply: false
 ---
 

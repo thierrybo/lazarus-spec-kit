@@ -35,14 +35,6 @@
 - Use the OS-specific libraries at runtime. E.g. `libpq.dll`, `libmysql.dll`.
 - PostgreSQL: prioritize Identity Columns; MySQL has no select via returning and requires manual insert ID calls through the framework.
 
-### Strict FPC Patterns (Avoid Delphi-isms)
-
-- **Interfaces and Signatures:** Interfaces must contain `['{GUID}']` for correct ARC. Interface methods implemented in the class must not contain `override`.
-- **Generics:** Generic collections must use `specialize TFPGList<T>` (`fgl` unit).
-- **Libraries:** Avoid Delphi's `System.*` libraries (e.g. use `FpJSON` instead of `System.JSON`).
-- **Localization:** Use `DefaultFormatSettings` from `sysutils`.
-- **UI:** Visual files exclusively `.lfm`, never `.dfm`.
-
 ### Threading & Multi-Threading — Critical Rules
 
 - **Golden Rule:** UI form `(LCL)` access must NEVER happen from unsynchronized child threads.
@@ -60,10 +52,6 @@
 | `.lpi` | Lazarus Project Info (Build metadata/configuration) |
 | `.lpk` | Lazarus Package info |
 | `.lfm` | Visual form design layout for LCL interfaces |
-
-### Local Variables and Block Scope
-
-In the FreePascal / Lazarus compiler, the clean classic declaration in the method's *var* section is preferred, instantiating the variable right after the *begin*, with *try/finally* protection. Avoid scattered declarations.
 
 ### Testing and Quality (TDD)
 

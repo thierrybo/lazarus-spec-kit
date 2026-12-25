@@ -1,6 +1,5 @@
 ---
 description: "SOLID patterns and Design Patterns for FreePascal — Repository, Service, Factory, Strategy"
-globs: ["**/*.pas"]
 alwaysApply: false
 ---
 

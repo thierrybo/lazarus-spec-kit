@@ -1,6 +1,5 @@
 ---
 description: "PostgreSQL Database patterns — SQLdb/Zeos connection, PL/pgSQL, UPSERT, JSONB, full-text search, transactions"
-globs: ["**/*.pas", "**/*.pp", "**/*.sql"]
 alwaysApply: false
 ---
 

@@ -26,7 +26,7 @@
   - [ ] Mandatory Constructor Injection with a dependency on `I[Name]Repository`
   - [ ] Implement isolated business validations
   - [ ] Focused guard clauses
-  - [ ] Blocks ≤ 20 lines (Clean Code)
+  - [ ] Blocks ≤ 20 statements (Clean Code)
 
 ## 3. Infrastructure Layer
 

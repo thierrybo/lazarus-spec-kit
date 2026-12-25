@@ -1,12 +1,33 @@
-# Claude Skills
+# Claude Rules and Skills
 
-This directory holds the project's skills in the format adopted for Claude.
+This directory holds the project's rules and skills in the format adopted for Claude.
 
-## Repository convention
+## Rules
+
+`.claude/rules/*.md` holds constraints that Claude Code loads by itself:
+
+- `ai-workflow.md` has no `paths`: it is loaded in every session
+- `freepascal-conventions.md`, `clean-code.md` and `memory-exceptions.md` have `paths`: they are loaded when Claude reads or edits a matching Pascal file
+
+The same four rules exist in `.cursor/rules/`, `.agents/rules/`, `.kiro/steering/` and `.github/instructions/`. Only the header differs: keep the content in sync.
+
+Put a constraint in a rule only if it applies to every file of the type. Domain guidance (Firebird, Horse, threading...) stays in a skill.
+
+### Applying the rules to all your projects
+
+If all your projects use FreePascal, link the rules into your user configuration instead of copying them into each project. Run this from the root of the kit:
+
+```bash
+mkdir -p ~/.claude/rules && ln -s "$PWD"/.claude/rules/*.md ~/.claude/rules/
+```
+
+`paths` is then matched against the files of each project. The same can be done with the skill folders and `~/.claude/skills/`.
+
+## Skills: repository convention
 
 - Each skill lives in `.claude/skills/<skill-slug>/SKILL.md`
-- The same `<skill-slug>` must exist in `.gemini/skills/<skill-slug>/SKILL.md`
-- The content of the Claude and Gemini skills must stay in sync
+- The same `<skill-slug>` must exist in `.agents/skills/<skill-slug>/SKILL.md`
+- The content of `.claude/skills/` and `.agents/skills/` must stay in sync
 
 ## Activating the Migration Skills
 
@@ -47,4 +68,4 @@ firebird-database.zip
 
 ## Note
 
-Although part of Claude's public documentation mentions `Skill.md`, the open specification and Anthropic's official examples use `SKILL.md`. The project adopts `SKILL.md` to stay consistent across Claude, Gemini and the Agent Skills ecosystem.
+Although part of Claude's public documentation mentions `Skill.md`, the open specification and Anthropic's official examples use `SKILL.md`. The project adopts `SKILL.md` to stay consistent across Claude, Antigravity and the Agent Skills ecosystem.

@@ -21,28 +21,6 @@ Presentation → Application → Domain ← Infrastructure
 - **Infrastructure** provides the concrete injections required by the strict contracts.
 - **Presentation** only triggers Application layer flows (never firing queries or direct DB commands through the Form events of LCL `OnClick` buttons).
 
-## Unit Naming
+## Coding Conventions
 
-### Pattern
-```
-{Project}.{Layer}.{Domain}.{Feature}.pas
-```
-
-*(Example: `MyApp.Domain.Customer.Entity.pas`, `MyApp.Presentation.Customer.Edit.pas`)*
-
-## Standard Naming of LCL Components in Forms
-
-| LCL Component | Pattern (Prefix) |
-|---|---|
-| TButton | btn |
-| TEdit | edt |
-| TLabel | lbl |
-| TComboBox | cmb |
-| TPanel | pnl |
-| TStringGrid | grd |
-| TSQLQuery / TZQuery | qry |
-| TSQLConnection | con |
-
-## FPC Unit Sections
-
-The `interface` and `implementation` scopes must be used surgically, avoiding leaking global functions or polluting Units in the `uses` context. Any utility reference that can be loaded directly by the local implementation classes should go in the `implementation`-only uses.
+See the `freepascal-conventions`, `clean-code` and `memory-exceptions` steering files, loaded with Pascal files.

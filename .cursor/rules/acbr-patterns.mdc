@@ -1,6 +1,5 @@
 ---
 description: "ACBr Project - Best practices, prefixes, dependency injection and isolation of fiscal components"
-globs: ["**/*.pas", "**/*.lfm"]
 alwaysApply: false
 ---
 

@@ -1,6 +1,5 @@
 ---
 description: "Threading patterns in FreePascal/Lazarus — TThread, Synchronize/Queue, TCriticalSection, thread-safety"
-globs: ["**/*.pas"]
 alwaysApply: false
 ---
 

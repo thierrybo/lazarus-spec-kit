@@ -18,7 +18,7 @@ This project uses **FreePascal/Lazarus (Object Pascal)** with the **LCL** visual
 
 ### 2. Clean Code Always
 
-- Methods ≤ 20 lines
+- Methods ≤ 20 statements
 - Self-descriptive names in PascalCase
 - Guard clauses instead of nesting
 - Named constants (no magic numbers)

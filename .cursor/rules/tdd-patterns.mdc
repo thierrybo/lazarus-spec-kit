@@ -1,6 +1,7 @@
 ---
-description: Strict Test-Driven Development (TDD) with FPCUnit, naming conventions and dependency injection for isolation with fakes and mocks.
-globs: *Test*.pas, *.pas
+description: "Strict Test-Driven Development (TDD) with FPCUnit, naming conventions and dependency injection for isolation with fakes and mocks."
+globs: "**/*Test*.pas"
+alwaysApply: false
 ---
 
 # FreePascal TDD and Unit Testing (FPCUnit)
